@@ -14,16 +14,16 @@
         extend: {
           colors: {
             pelo: {
-              bg: '#0D0D0D',
-              card: '#1A1A1A',
-              border: '#2A2A2A',
+              bg: '#131110',
+              card: '#1E1A18',
+              border: '#2E2825',
               red: '#D50000',
               orange: '#FF6B35',
-              text: '#F5F5F5',
-              muted: '#9CA3AF',
+              text: '#F7F3F0',
+              muted: '#9E948E',
               indigo: '#4F46E5',
               green: '#10B981',
-              header: '#111111',
+              header: '#0F0D0C',
             }
           },
           fontFamily: {
@@ -37,36 +37,36 @@
   <script src="https://unpkg.com/lucide@latest" defer></script>
   <style>
     :root {
-      --bg: #0D0D0D;
-      --bg-card: #1A1A1A;
-      --bg-header: #111111;
-      --border: #2A2A2A;
-      --text: #F5F5F5;
-      --text-muted: #9CA3AF;
+      --bg: #131110;
+      --bg-card: #1E1A18;
+      --bg-header: #0F0D0C;
+      --border: #2E2825;
+      --text: #F7F3F0;
+      --text-muted: #9E948E;
       --text-heading: #FFFFFF;
-      --chart-grid: rgba(255,255,255,0.07);
-      --chart-tick: #888888;
-      --tab-inactive: #6B7280;
-      --tab-hover: #D1D5DB;
-      --stat-bg: #1A1A1A;
-      --toggle-bg: #2A2A2A;
+      --chart-grid: rgba(255, 248, 240, 0.06);
+      --chart-tick: #7A706A;
+      --tab-inactive: #7A706A;
+      --tab-hover: #F7F3F0;
+      --stat-bg: #1E1A18;
+      --toggle-bg: #2E2825;
       --pelo-red: #D50000;
       --pelo-orange: #FF6B35;
     }
     [data-theme="light"] {
-      --bg: #F0F2F5;
+      --bg: #FDF8F2;
       --bg-card: #FFFFFF;
-      --bg-header: #1A1A2E;
-      --border: #E2E8F0;
-      --text: #1A202C;
-      --text-muted: #4A5568;
-      --text-heading: #1A202C;
-      --chart-grid: rgba(0,0,0,0.08);
-      --chart-tick: #4A5568;
-      --tab-inactive: #4A5568;
-      --tab-hover: #1A202C;
-      --stat-bg: #F8FAFC;
-      --toggle-bg: #E2E8F0;
+      --bg-header: #1A1210;
+      --border: #E8DDD5;
+      --text: #1A1210;
+      --text-muted: #7A6E68;
+      --text-heading: #0F0E0D;
+      --chart-grid: rgba(20, 15, 10, 0.07);
+      --chart-tick: #7A6E68;
+      --tab-inactive: #7A6E68;
+      --tab-hover: #1A1210;
+      --stat-bg: #FDF8F2;
+      --toggle-bg: #E8DDD5;
     }
     * { box-sizing: border-box; }
     body {
@@ -217,11 +217,9 @@
       animation: mapPulse 1.8s ease-in-out infinite;
     }
 
-    /* Map light mode */
     .map-light .ocean { fill: #c8dff0 !important; }
     .map-light .land { fill: #7ab87a !important; stroke: #5a9a5a !important; }
 
-    /* SVG progress bar styles for Workout Types tab */
     .progress-bar-container {
       background: var(--border);
       height: 10px;
@@ -271,21 +269,189 @@
       transition: background-color 0.3s ease;
     }
 
-    /* Journey tab new styles */
-    .journey-route {
-      stroke-dasharray: 1200;
-      stroke-dashoffset: 1200;
-    }
     @keyframes blink {
       0%,100% { opacity: 1; }
       50%      { opacity: 0.3; }
     }
     .blink-text { animation: blink 1.4s ease-in-out infinite; }
 
+    @keyframes shimmer {
+      0%   { left: -60%; }
+      100% { left: 120%; }
+    }
+
+    .stop-strip { display: flex; gap: 10px; padding: 4px 2px 12px; width: max-content; }
+    .stop-strip::-webkit-scrollbar { height: 6px; }
+    .stop-strip::-webkit-scrollbar-track { background: var(--bg); border-radius: 3px; }
+    .stop-strip::-webkit-scrollbar-thumb { background: #D50000; border-radius: 3px; }
+    [data-theme="light"] .map-ocean { fill: #b8d4ea; }
+    [data-theme="light"] .map-land  { fill: #7aad6e; }
+
+    /* ── Journey Highway ───────────────────────────────────────── */
+    .journey-wrap {
+      width: 100%;
+      overflow-x: auto;
+      overflow-y: visible;
+      padding: 20px 0 28px;
+      cursor: grab;
+      user-select: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .journey-wrap:active { cursor: grabbing; }
+    .journey-wrap::-webkit-scrollbar { height: 6px; }
+    .journey-wrap::-webkit-scrollbar-track { background: var(--bg); border-radius: 3px; }
+    .journey-wrap::-webkit-scrollbar-thumb { background: #D50000; border-radius: 3px; }
+
+    .highway-track {
+      display: flex;
+      align-items: center;
+      position: relative;
+      width: max-content;
+      padding: 0 40px;
+      min-height: 420px;
+    }
+
+    .highway-road {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: 44px;
+      transform: translateY(-50%);
+      background: #1c1c1c;
+      border-top: 3px solid #3a3a3a;
+      border-bottom: 3px solid #3a3a3a;
+      z-index: 0;
+    }
+    [data-theme="light"] .highway-road {
+      background: #c0bdb5;
+      border-top-color: #9a9690;
+      border-bottom-color: #9a9690;
+    }
+
+    .highway-road::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 200%;
+      height: 3px;
+      transform: translateY(-50%);
+      background: repeating-linear-gradient(
+        90deg,
+        #f5c518 0px, #f5c518 30px,
+        transparent 30px, transparent 60px
+      );
+      animation: road-scroll 1.8s linear infinite;
+    }
+    @keyframes road-scroll {
+      from { transform: translateY(-50%) translateX(0); }
+      to   { transform: translateY(-50%) translateX(-60px); }
+    }
+
+    .stop-node {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 200px;
+      flex-shrink: 0;
+    }
+
+    .stop-node .connector {
+      width: 2px;
+      background: var(--stop-color, #888);
+      opacity: 0.6;
+      flex-shrink: 0;
+    }
+    .stop-node.above .connector { height: 36px; order: 2; }
+    .stop-node.below .connector { height: 36px; order: 0; }
+
+    .stop-node .road-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--stop-color, #888);
+      border: 3px solid #131110;
+      z-index: 3;
+      flex-shrink: 0;
+      order: 1;
+    }
+    [data-theme="light"] .stop-node .road-dot { border-color: #FDF8F2; }
+
+    .stop-node.destination .road-dot {
+      width: 24px;
+      height: 24px;
+      box-shadow: 0 0 0 0 rgba(213,0,0,0.7);
+      animation: pulse-dot 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse-dot {
+      0%   { box-shadow: 0 0 0 0 rgba(213,0,0,0.7); }
+      70%  { box-shadow: 0 0 0 14px rgba(213,0,0,0); }
+      100% { box-shadow: 0 0 0 0 rgba(213,0,0,0); }
+    }
+
+    .stop-card {
+      width: 172px;
+      border-radius: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--stop-color, #2A2A2A);
+      background: var(--bg-card);
+      position: relative;
+      flex-shrink: 0;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .stop-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .stop-node.above .stop-card { order: 0; margin-bottom: 0; }
+    .stop-node.below .stop-card { order: 2; margin-top: 0; }
+
+    .stop-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--stop-color, #888);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    .stop-card .city { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.2; }
+    .stop-card .region { font-size: 10px; color: var(--text-muted); margin-top: 1px; margin-bottom: 6px; }
+    .stop-card .stop-emoji { font-size: 20px; margin-bottom: 6px; display: block; }
+    .stop-card .divider { height: 1px; background: var(--border); margin: 6px 0; }
+    .stop-card .miles-total { font-size: 16px; font-weight: 800; color: var(--stop-color, #FF6B35); }
+    .stop-card .miles-leg { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+    .stop-node.start .stop-card {
+      background: linear-gradient(145deg, #052e16, #14532d);
+      border-color: #22c55e;
+    }
+    .stop-node.destination .stop-card {
+      background: linear-gradient(145deg, #2d0505, #450a0a);
+      border-color: #D50000;
+      box-shadow: 0 0 20px rgba(213,0,0,0.3);
+    }
+
+    .journey-progress-outer {
+      height: 10px;
+      background: var(--border);
+      border-radius: 5px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
     .journey-progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #22c55e 0%, #f59e0b 50%, #D50000 100%);
-      border-radius: 6px;
+      width: 100%;
+      background: linear-gradient(90deg, #3b82f6 0%, #22c55e 25%, #f59e0b 55%, #ef4444 80%, #D50000 100%);
+      border-radius: 5px;
       position: relative;
       overflow: hidden;
     }
@@ -293,20 +459,41 @@
       content: '';
       position: absolute;
       top: 0; left: -100%;
-      width: 60%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
       animation: shimmer 2.5s ease-in-out infinite;
     }
-    @keyframes shimmer {
-      0%   { left: -60%; }
-      100% { left: 120%; }
+
+    .journey-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      flex: 1;
     }
-    .stop-strip { display: flex; gap: 10px; padding: 4px 2px 12px; width: max-content; }
-    .stop-strip::-webkit-scrollbar { height: 6px; }
-    .stop-strip::-webkit-scrollbar-track { background: var(--bg); border-radius: 3px; }
-    .stop-strip::-webkit-scrollbar-thumb { background: #D50000; border-radius: 3px; }
-    [data-theme="light"] .map-ocean { fill: #b8d4ea; }
-    [data-theme="light"] .map-land  { fill: #7aad6e; }
+
+    .journey-scroll-container {
+      position: relative;
+    }
+    .journey-scroll-container::before,
+    .journey-scroll-container::after {
+      content: '';
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 40px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .journey-scroll-container::before {
+      left: 0;
+      background: linear-gradient(90deg, var(--bg), transparent);
+    }
+    .journey-scroll-container::after {
+      right: 0;
+      background: linear-gradient(-90deg, var(--bg), transparent);
+    }
   </style>
 </head>
 <body data-id="0">
@@ -347,11 +534,11 @@
   <nav data-id="15" class="border-b nav-bar" style="border-color:var(--border);">
     <div data-id="16" class="max-w-7xl mx-auto px-4 md:px-6 flex overflow-x-auto gap-1" id="tab-nav">
       <button data-id="17" class="tab-btn active" data-tab="overview">Overview</button>
-      <button data-id="18" class="tab-btn" data-tab="trends">Monthly Trends</button>
-      <button data-id="19" class="tab-btn" data-tab="instructors">Instructors</button>
-      <button data-id="20" class="tab-btn" data-tab="journey">The Journey</button>
-      <button data-id="21" class="tab-btn" data-tab="toprides">🔥 Top Rides</button>
-      <button data-id="22" class="tab-btn" data-tab="types">💪 Workout Types</button>
+      <button data-id="18" class="tab-btn" data-tab="toprides">🔥 Top Rides</button>
+      <button data-id="19" class="tab-btn" data-tab="trends">Monthly Trends</button>
+      <button data-id="20" class="tab-btn" data-tab="types">💪 Workout Types</button>
+      <button data-id="21" class="tab-btn" data-tab="instructors">Instructors</button>
+      <button data-id="22" class="tab-btn" data-tab="journey">The Journey</button>
     </div>
   </nav>
 
@@ -456,807 +643,806 @@
       </div>
     </div>
 
-    <!-- ==================== TAB 2: MONTHLY TRENDS ==================== -->
-    <div data-id="94" id="panel-trends" class="tab-panel">
-      <!-- Metric Toggles -->
-      <div data-id="95" class="flex flex-wrap gap-2 mb-5">
-        <button data-id="96" class="metric-toggle active" data-metric="calories">Calories</button>
-        <button data-id="97" class="metric-toggle" data-metric="distance">Distance (mi)</button>
-        <button data-id="98" class="metric-toggle" data-metric="workouts">Workouts</button>
-      </div>
+    <!-- ==================== TAB 2: TOP RIDES ==================== -->
+    <div data-id="94" id="panel-toprides" class="tab-panel">
+      <h2 data-id="95" class="text-xl md:text-2xl font-bold mb-1" style="color:var(--text-heading);">Your 🔥 Personal Best Rides</h2>
+      <p data-id="96" class="text-sm mb-6" style="color:var(--text-muted);">Ranked by power output (kJ)</p>
 
-      <div data-id="99" class="chart-card mb-6">
-        <h3 data-id="100" class="text-sm font-semibold mb-3 flex items-center gap-2" style="color:var(--text);">
-          <i data-id="101" data-lucide="trending-up" class="w-4 h-4" style="color:var(--pelo-red);"></i> Monthly Performance
-        </h3>
-        <div data-id="102" class="relative" style="height:320px;">
-          <canvas data-id="103" id="chart-monthly"></canvas>
+      <div data-id="97" class="ride-card featured mb-4">
+        <div data-id="98" class="flex items-start gap-3">
+          <div data-id="99" class="text-3xl">🥇</div>
+          <div data-id="100" class="flex-1">
+            <div data-id="101" class="flex flex-wrap items-center gap-2 mb-1">
+              <span data-id="102" class="text-xs font-bold px-2 py-0.5 rounded-full" style="background:rgba(213,0,0,0.2);color:#ff4444;">PERSONAL BEST 🏆</span>
+              <span data-id="103" class="text-xs" style="color:var(--text-muted);">👑</span>
+            </div>
+            <p data-id="104" class="font-bold text-base md:text-lg" style="color:var(--text);">90 min Power Zone Endurance Ride</p>
+            <p data-id="105" class="text-sm" style="color:var(--text-muted);">Matt Wilpers · Mar 20, 2026</p>
+            <div data-id="106" class="flex flex-wrap gap-4 mt-3">
+              <div data-id="107">
+                <p data-id="108" class="text-2xl md:text-3xl font-black tabular-nums" style="color:var(--pelo-red);">1,007 <span data-id="109" class="text-sm font-semibold">kJ</span></p>
+              </div>
+              <div data-id="110" class="text-sm flex flex-col justify-center" style="color:var(--text-muted);">
+                <span data-id="111">31.11 mi · 90 min</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div data-id="104" class="chart-card mb-6">
-        <h3 data-id="105" class="text-sm font-semibold mb-3 flex items-center gap-2" style="color:var(--text);">
+      <div data-id="112" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+        <div data-id="113" class="ride-card">
+          <div data-id="114" class="flex items-start gap-3">
+            <div data-id="115" class="text-2xl">🥈</div>
+            <div data-id="116" class="flex-1">
+              <p data-id="117" class="font-bold text-sm" style="color:var(--text);">75 min Power Zone Endurance Ride</p>
+              <p data-id="118" class="text-xs" style="color:var(--text-muted);">Matt Wilpers · Apr 25, 2026</p>
+              <div data-id="119" class="flex items-baseline gap-2 mt-2">
+                <p data-id="120" class="text-xl font-black tabular-nums" style="color:var(--pelo-orange);">819 <span data-id="121" class="text-xs font-semibold">kJ</span></p>
+                <span data-id="122" class="text-xs" style="color:var(--text-muted);">25.73 mi · 75 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div data-id="123" class="ride-card">
+          <div data-id="124" class="flex items-start gap-3">
+            <div data-id="125" class="text-2xl">🥉</div>
+            <div data-id="126" class="flex-1">
+              <p data-id="127" class="font-bold text-sm" style="color:var(--text);">75 min Power Zone Endurance Ride</p>
+              <p data-id="128" class="text-xs" style="color:var(--text-muted);">Matt Wilpers · Jan 17, 2026</p>
+              <div data-id="129" class="flex items-baseline gap-2 mt-2">
+                <p data-id="130" class="text-xl font-black tabular-nums" style="color:#CD7F32;">769 <span data-id="131" class="text-xs font-semibold">kJ</span></p>
+                <span data-id="132" class="text-xs" style="color:var(--text-muted);">25.06 mi · 75 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div data-id="133" class="ride-card">
+          <div data-id="134" class="flex items-start gap-3">
+            <div data-id="135" class="text-2xl">4️⃣</div>
+            <div data-id="136" class="flex-1">
+              <p data-id="137" class="font-bold text-sm" style="color:var(--text);">60 min Power Zone Endurance Ride</p>
+              <p data-id="138" class="text-xs" style="color:var(--text-muted);">Matt Wilpers · Jun 14, 2026</p>
+              <div data-id="139" class="flex items-baseline gap-2 mt-2">
+                <p data-id="140" class="text-xl font-black tabular-nums" style="color:var(--text);">677 <span data-id="141" class="text-xs font-semibold">kJ</span></p>
+                <span data-id="142" class="text-xs" style="color:var(--text-muted);">20.83 mi · 60 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div data-id="143" class="ride-card">
+          <div data-id="144" class="flex items-start gap-3">
+            <div data-id="145" class="text-2xl">5️⃣</div>
+            <div data-id="146" class="flex-1">
+              <p data-id="147" class="font-bold text-sm" style="color:var(--text);">60 min Power Zone Endurance Ride</p>
+              <p data-id="148" class="text-xs" style="color:var(--text-muted);">Ben Alldis · Apr 11, 2026</p>
+              <div data-id="149" class="flex items-baseline gap-2 mt-2">
+                <p data-id="150" class="text-xl font-black tabular-nums" style="color:var(--text);">668 <span data-id="151" class="text-xs font-semibold">kJ</span></p>
+                <span data-id="152" class="text-xs" style="color:var(--text-muted);">20.72 mi · 60 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div data-id="153" class="chart-card mb-6">
+        <h3 data-id="154" class="text-sm font-semibold mb-3 flex items-center gap-2" style="color:var(--text);">
+          <i data-id="155" data-lucide="zap" class="w-4 h-4" style="color:var(--pelo-orange);"></i> Output Comparison
+        </h3>
+        <div data-id="156" class="relative" style="height:260px;">
+          <canvas data-id="157" id="chart-output-compare"></canvas>
+        </div>
+      </div>
+
+      <div data-id="158" class="chart-card">
+        <h3 data-id="159" class="text-sm font-semibold mb-4 flex items-center gap-2" style="color:var(--text);">
+          <i data-id="160" data-lucide="gauge" class="w-4 h-4" style="color:var(--pelo-red);"></i> Power Profile
+        </h3>
+        <div data-id="161" class="grid grid-cols-2 md:grid-cols-5 gap-4">
+          <div data-id="162" class="text-center">
+            <p data-id="163" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Total Output</p>
+            <p data-id="164" class="text-lg font-bold tabular-nums" style="color:var(--pelo-red);">62,842 kJ</p>
+          </div>
+          <div data-id="165" class="text-center">
+            <p data-id="166" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Avg / Ride</p>
+            <p data-id="167" class="text-lg font-bold tabular-nums" style="color:var(--pelo-orange);">186.5 kJ</p>
+          </div>
+          <div data-id="168" class="text-center">
+            <p data-id="169" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Peak Output</p>
+            <p data-id="170" class="text-lg font-bold tabular-nums" style="color:var(--text);">1,007 kJ</p>
+            <p data-id="171" class="text-xs" style="color:var(--text-muted);">Mar 20</p>
+          </div>
+          <div data-id="172" class="text-center">
+            <p data-id="173" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Cycling Rides</p>
+            <p data-id="174" class="text-lg font-bold tabular-nums" style="color:var(--text);">337</p>
+          </div>
+          <div data-id="175" class="text-center">
+            <p data-id="176" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Dominance</p>
+            <p data-id="177" class="text-lg font-bold" style="color:var(--text);">Matt Wilpers</p>
+            <p data-id="178" class="text-xs" style="color:var(--text-muted);">4 of top 5 rides!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: MONTHLY TRENDS ==================== -->
+    <div data-id="179" id="panel-trends" class="tab-panel">
+      <div data-id="180" class="flex flex-wrap gap-2 mb-5">
+        <button data-id="181" class="metric-toggle active" data-metric="calories">Calories</button>
+        <button data-id="182" class="metric-toggle" data-metric="distance">Distance (mi)</button>
+        <button data-id="183" class="metric-toggle" data-metric="workouts">Workouts</button>
+      </div>
+
+      <div data-id="184" class="chart-card mb-6">
+        <h3 data-id="185" class="text-sm font-semibold mb-3 flex items-center gap-2" style="color:var(--text);">
+          <i data-id="186" data-lucide="trending-up" class="w-4 h-4" style="color:var(--pelo-red);"></i> Monthly Performance
+        </h3>
+        <div data-id="187" class="relative" style="height:320px;">
+          <canvas data-id="188" id="chart-monthly"></canvas>
+        </div>
+      </div>
+
+      <div data-id="189" class="chart-card mb-6">
+        <h3 data-id="190" class="text-sm font-semibold mb-3 flex items-center gap-2" style="color:var(--text);">
           📈 Weekly Cycling Distance
         </h3>
-        <div data-id="106" class="relative" style="height:300px;">
-          <canvas data-id="107" id="chart-weekly-distance"></canvas>
+        <div data-id="191" class="relative" style="height:300px;">
+          <canvas data-id="192" id="chart-weekly-distance"></canvas>
         </div>
       </div>
 
-      <!-- 4 Summary Stats -->
-      <div data-id="108" class="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div data-id="109" class="stat-card text-center">
-          <p data-id="110" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Best Month</p>
-          <p data-id="111" class="text-lg font-bold" style="color:var(--pelo-red);">January</p>
-          <p data-id="112" class="text-xs" style="color:var(--text-muted);">424.5 mi</p>
+      <div data-id="193" class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div data-id="194" class="stat-card text-center">
+          <p data-id="195" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Best Month</p>
+          <p data-id="196" class="text-lg font-bold" style="color:var(--pelo-red);">January</p>
+          <p data-id="197" class="text-xs" style="color:var(--text-muted);">424.5 mi</p>
         </div>
-        <div data-id="113" class="stat-card text-center">
-          <p data-id="114" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Best Week</p>
-          <p data-id="115" class="text-lg font-bold" style="color:var(--pelo-orange);">Week 17</p>
-          <p data-id="116" class="text-xs" style="color:var(--text-muted);">113.9 mi</p>
+        <div data-id="198" class="stat-card text-center">
+          <p data-id="199" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Best Week</p>
+          <p data-id="200" class="text-lg font-bold" style="color:var(--pelo-orange);">Week 17</p>
+          <p data-id="201" class="text-xs" style="color:var(--text-muted);">113.9 mi</p>
         </div>
-        <div data-id="117" class="stat-card text-center">
-          <p data-id="118" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Total Weeks</p>
-          <p data-id="119" class="text-lg font-bold" style="color:var(--text);">25 active</p>
-          <p data-id="120" class="text-xs" style="color:var(--text-muted);">weeks of riding</p>
+        <div data-id="202" class="stat-card text-center">
+          <p data-id="203" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Total Weeks</p>
+          <p data-id="204" class="text-lg font-bold" style="color:var(--text);">25 active</p>
+          <p data-id="205" class="text-xs" style="color:var(--text-muted);">weeks of riding</p>
         </div>
-        <div data-id="121" class="stat-card text-center">
-          <p data-id="122" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Monthly Avg</p>
-          <p data-id="123" class="text-lg font-bold" style="color:var(--text);">175.5</p>
-          <p data-id="124" class="text-xs" style="color:var(--text-muted);">sessions</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== TAB 3: INSTRUCTORS ==================== -->
-    <div data-id="125" id="panel-instructors" class="tab-panel">
-      <!-- Featured Instructor -->
-      <div data-id="126" class="chart-card mb-6" style="border-color:var(--pelo-red); box-shadow: 0 0 25px rgba(213,0,0,0.15);">
-        <div data-id="127" class="flex flex-col sm:flex-row items-center gap-4">
-          <div data-id="128" class="text-4xl">🏆</div>
-          <div data-id="129" class="text-center sm:text-left">
-            <p data-id="130" class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--pelo-orange);">#1 Instructor by Sessions</p>
-            <p data-id="131" class="text-xl font-bold" style="color:var(--text);">Denis Morton</p>
-            <p data-id="132" class="text-sm mt-1" style="color:var(--text-muted);">27,236 kcal burned · 2,035 min · 194 sessions</p>
-            <p data-id="133" class="text-xs mt-1" style="color:var(--text-muted);">Matt Wilpers leads in calories: 30,886 kcal 👑</p>
-          </div>
-        </div>
-      </div>
-
-      <h3 data-id="134" class="text-sm font-semibold mb-1 flex items-center gap-2" style="color:var(--text);">
-        <i data-id="135" data-lucide="users" class="w-4 h-4" style="color:var(--pelo-red);"></i> Your Top 12 Coaches
-      </h3>
-      <p data-id="136" class="text-xs mb-4" style="color:var(--text-muted);">Ranked by total sessions</p>
-
-      <div data-id="137" class="chart-card mb-6">
-        <div data-id="138" class="relative" style="height:420px;">
-          <canvas data-id="139" id="chart-instructors"></canvas>
-        </div>
-      </div>
-
-      <!-- Instructor Detail Cards -->
-      <div data-id="140" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <div data-id="141" class="instructor-card" style="border-color: rgba(213,0,0,0.3);">
-          <p data-id="142" class="font-bold text-sm" style="color:var(--text);">Denis Morton <span data-id="143" style="color:var(--pelo-red);">🏆</span></p>
-          <span data-id="144" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mr-1">Cycling</span>
-          <span data-id="145" class="inline-block text-xs px-2 py-0.5 rounded-full badge-meditation mt-1 mr-1">Meditation</span>
-          <span data-id="146" class="inline-block text-xs px-2 py-0.5 rounded-full badge-stretching mt-1 mb-2">Stretching</span>
-          <div data-id="147" class="flex justify-between text-xs" style="color:var(--text-muted);">
-            <span data-id="148"><span data-id="149" class="text-lg font-bold" style="color:var(--text);">194</span> sessions</span>
-            <span data-id="150">27,236 cal</span>
-            <span data-id="151">2,035 min</span>
-          </div>
-        </div>
-        <div data-id="152" class="instructor-card" style="border-color: rgba(213,0,0,0.3);">
-          <p data-id="153" class="font-bold text-sm" style="color:var(--text);">Matt Wilpers <span data-id="154" style="color:var(--pelo-red);">👑</span></p>
-          <span data-id="155" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mb-2">Cycling · Power Zone King!</span>
-          <div data-id="156" class="flex justify-between text-xs" style="color:var(--text-muted);">
-            <span data-id="157"><span data-id="158" class="text-lg font-bold" style="color:var(--text);">150</span> sessions</span>
-            <span data-id="159">30,886 cal</span>
-            <span data-id="160">2,075 min</span>
-          </div>
-        </div>
-        <div data-id="161" class="instructor-card">
-          <p data-id="162" class="font-bold text-sm" style="color:var(--text);">Jermaine Johnson</p>
-          <span data-id="163" class="inline-block text-xs px-2 py-0.5 rounded-full badge-strength mt-1 mb-2">Strength</span>
-          <div data-id="164" class="flex justify-between text-xs" style="color:var(--text-muted);">
-            <span data-id="165"><span data-id="166" class="text-lg font-bold" style="color:var(--text);">72</span> sessions</span>
-            <span data-id="167">4,723 cal</span>
-            <span data-id="168">555 min</span>
-          </div>
-        </div>
-        <div data-id="169" class="instructor-card">
-          <p data-id="170" class="font-bold text-sm" style="color:var(--text);">Emma Lovewell</p>
-          <span data-id="171" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mr-1">Cycling</span>
-          <span data-id="172" class="inline-block text-xs px-2 py-0.5 rounded-full badge-strength mt-1 mb-2">Strength</span>
-          <div data-id="173" class="flex justify-between text-xs" style="color:var(--text-muted);">
-            <span data-id="174"><span data-id="175" class="text-lg font-bold" style="color:var(--text);">69</span> sessions</span>
-            <span data-id="176">4,331 cal</span>
-            <span data-id="177">390 min</span>
-          </div>
-        </div>
-        <div data-id="178" class="instructor-card">
-          <p data-id="179" class="font-bold text-sm" style="color:var(--text);">Aditi Shah</p>
-          <span data-id="180" class="inline-block text-xs px-2 py-0.5 rounded-full badge-meditation mt-1 mb-2">Meditation</span>
-          <div data-id="181" class="flex justify-between text-xs" style="color:var(--text-muted);">
-            <span data-id="182"><span data-id="183" class="text-lg font-bold" style="color:var(--text);">55</span> sessions</span>
-            <span data-id="184">3,720 cal</span>
-            <span data-id="185">565 min</span>
-          </div>
-        </div>
-        <div data-id="186" class="instructor-card">
-          <p data-id="187" class="font-bold text-sm" style="color:var(--text);">Ben Alldis</p>
-          <span data-id="188" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mr-1">Cycling</span>
-          <span data-id="189" class="inline-block text-xs px-2 py-0.5 rounded-full badge-strength mt-1 mb-2">Strength</span>
-          <div data-id="190" class="flex justify-between text-xs" style="color:var(--text-muted);">
-            <span data-id="191"><span data-id="192" class="text-lg font-bold" style="color:var(--text);">54</span> sessions</span>
-            <span data-id="193">8,008 cal</span>
-            <span data-id="194">660 min</span>
-          </div>
-        </div>
-        <div data-id="195" class="instructor-card">
-          <p data-id="196" class="font-bold text-sm" style="color:var(--text);">Hannah Frankson</p>
-          <span data-id="197" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mr-1">Cycling</span>
-          <span data-id="198" class="inline-block text-xs px-2 py-0.5 rounded-full badge-strength mt-1 mb-2">Strength</span>
-          <div data-id="199" class="flex justify-between text-xs" style="color:var(--text-muted);">
-            <span data-id="200"><span data-id="201" class="text-lg font-bold" style="color:var(--text);">51</span> sessions</span>
-            <span data-id="202">10,674 cal</span>
-            <span data-id="203">730 min</span>
-          </div>
-        </div>
-        <div data-id="204" class="instructor-card">
-          <p data-id="205" class="font-bold text-sm" style="color:var(--text);">Adrian Williams</p>
-          <span data-id="206" class="inline-block text-xs px-2 py-0.5 rounded-full badge-strength mt-1 mb-2">Strength</span>
-          <div data-id="207" class="flex justify-between text-xs" style="color:var(--text-muted);">
-            <span data-id="208"><span data-id="209" class="text-lg font-bold" style="color:var(--text);">44</span> sessions</span>
-            <span data-id="210">9,911 cal</span>
-            <span data-id="211">930 min</span>
-          </div>
-        </div>
-        <div data-id="212" class="instructor-card">
-          <p data-id="213" class="font-bold text-sm" style="color:var(--text);">Olivia Amato</p>
-          <span data-id="214" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mr-1">Cycling</span>
-          <span data-id="215" class="inline-block text-xs px-2 py-0.5 rounded-full badge-strength mt-1 mb-2">Strength</span>
-          <div data-id="216" class="flex justify-between text-xs" style="color:var(--text-muted);">
-            <span data-id="217"><span data-id="218" class="text-lg font-bold" style="color:var(--text);">41</span> sessions</span>
-            <span data-id="219">5,526 cal</span>
-            <span data-id="220">440 min</span>
-          </div>
-        </div>
-        <div data-id="221" class="instructor-card">
-          <p data-id="222" class="font-bold text-sm" style="color:var(--text);">Chelsea Jackson Roberts</p>
-          <span data-id="223" class="inline-block text-xs px-2 py-0.5 rounded-full badge-meditation mt-1 mb-2">Meditation</span>
-          <div data-id="224" class="flex justify-between text-xs" style="color:var(--text-muted);">
-            <span data-id="225"><span data-id="226" class="text-lg font-bold" style="color:var(--text);">36</span> sessions</span>
-            <span data-id="227">1,993 cal</span>
-            <span data-id="228">360 min</span>
-          </div>
-        </div>
-        <div data-id="229" class="instructor-card">
-          <p data-id="230" class="font-bold text-sm" style="color:var(--text);">Kirra Michel</p>
-          <span data-id="231" class="inline-block text-xs px-2 py-0.5 rounded-full badge-meditation mt-1 mb-2">Meditation</span>
-          <div data-id="232" class="flex justify-between text-xs" style="color:var(--text-muted);">
-            <span data-id="233"><span data-id="234" class="text-lg font-bold" style="color:var(--text);">31</span> sessions</span>
-            <span data-id="235">1,388 cal</span>
-            <span data-id="236">325 min</span>
-          </div>
-        </div>
-        <div data-id="237" class="instructor-card">
-          <p data-id="238" class="font-bold text-sm" style="color:var(--text);">Christine D'Ercole</p>
-          <span data-id="239" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mb-2">Cycling</span>
-          <div data-id="240" class="flex justify-between text-xs" style="color:var(--text-muted);">
-            <span data-id="241"><span data-id="242" class="text-lg font-bold" style="color:var(--text);">31</span> sessions</span>
-            <span data-id="243">8,746 cal</span>
-            <span data-id="244">585 min</span>
-          </div>
+        <div data-id="206" class="stat-card text-center">
+          <p data-id="207" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Monthly Avg</p>
+          <p data-id="208" class="text-lg font-bold" style="color:var(--text);">175.5</p>
+          <p data-id="209" class="text-xs" style="color:var(--text-muted);">sessions</p>
         </div>
       </div>
     </div>
 
-    <!-- ==================== TAB 4: THE JOURNEY ==================== -->
-    <div data-id="245" id="panel-journey" class="tab-panel">
-
-      <!-- SECTION 1: HERO BANNER -->
-      <div data-id="246" style="background:linear-gradient(135deg,#1a0a0a 0%,#2d0f0f 50%,#1a0a0a 100%); border:1px solid #D50000; border-radius:16px; padding:28px 32px; margin-bottom:20px; text-align:center;">
-        <p data-id="247" style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:var(--text-muted); margin-bottom:8px;">🚴 Rob's Virtual Peloton Road Trip · 2026</p>
-        <h2 data-id="248" style="font-size:clamp(22px,4vw,36px); font-weight:900; color:#FFFFFF; margin:0;">Bangor, PA → Cancún, Mexico 🇲🇽</h2>
-        <p data-id="249" style="color:#9CA3AF; font-size:14px; max-width:600px; margin:10px auto 0;">1,053 workouts later, you've virtually pedaled across the Eastern Seaboard, through the Caribbean… and into Mexico! 🍹</p>
-
-        <!-- Progress bar section -->
-        <div data-id="250" style="margin-top:20px; max-width:640px; margin-left:auto; margin-right:auto;">
-          <!-- Milestone labels -->
-          <div data-id="251" style="position:relative; height:20px; margin-bottom:4px;">
-            <span data-id="252" style="position:absolute; left:0%; transform:translateX(-50%); font-size:11px; color:#9CA3AF;">PA 🏠</span>
-            <span data-id="253" style="position:absolute; left:10%; transform:translateX(-50%); font-size:11px; color:#9CA3AF;">DC 🏛️</span>
-            <span data-id="254" style="position:absolute; left:46%; transform:translateX(-50%); font-size:11px; color:#9CA3AF;">FL 🌴</span>
-            <span data-id="255" style="position:absolute; left:78%; transform:translateX(-50%); font-size:11px; color:#9CA3AF;">Cuba 🇨🇺</span>
-            <span data-id="256" style="position:absolute; left:100%; transform:translateX(-50%); font-size:11px; color:#9CA3AF;">Cancún 🇲🇽</span>
+    <!-- ==================== TAB 4: WORKOUT TYPES ==================== -->
+    <div data-id="210" id="panel-types" class="tab-panel">
+      <div data-id="211" class="flex gap-3 overflow-x-auto pb-3 mb-6" style="-webkit-overflow-scrolling:touch;">
+        <div data-id="212" class="discipline-summary-card" style="border-left: 4px solid #D50000;">
+          <div data-id="213" class="flex items-center gap-2 mb-2">
+            <span data-id="214" class="text-2xl">🚴</span>
+            <span data-id="215" class="font-bold text-base" style="color:var(--text);">Cycling</span>
           </div>
-          <!-- Bar -->
-          <div data-id="257" style="height:12px; background:#2A2A2A; border-radius:6px; overflow:hidden;">
-            <div data-id="258" class="journey-progress-fill" style="width:100%;"></div>
+          <p data-id="216" class="text-3xl font-black tabular-nums mb-1" style="color:var(--pelo-red);">337</p>
+          <p data-id="217" class="text-xs" style="color:var(--text-muted);">sessions</p>
+          <div data-id="218" class="mt-2 text-xs" style="color:var(--text-muted);">
+            <p data-id="219">100,174 cal · 109.1 hrs</p>
           </div>
-          <!-- Below bar labels -->
-          <div data-id="259" style="display:flex; justify-content:space-between; margin-top:6px;">
-            <span data-id="260" style="font-size:12px; font-weight:600; color:#22c55e;">0 mi · Bangor, PA</span>
-            <span data-id="261" style="font-size:12px; font-weight:600; color:#D50000;">2,114 mi · Cancún 🇲🇽</span>
+        </div>
+        <div data-id="220" class="discipline-summary-card" style="border-left: 4px solid #FF6B35;">
+          <div data-id="221" class="flex items-center gap-2 mb-2">
+            <span data-id="222" class="text-2xl">🏋️</span>
+            <span data-id="223" class="font-bold text-base" style="color:var(--text);">Strength</span>
+          </div>
+          <p data-id="224" class="text-3xl font-black tabular-nums mb-1" style="color:var(--pelo-orange);">233</p>
+          <p data-id="225" class="text-xs" style="color:var(--text-muted);">sessions</p>
+          <div data-id="226" class="mt-2 text-xs" style="color:var(--text-muted);">
+            <p data-id="227">27,740 cal · 45.1 hrs</p>
+          </div>
+        </div>
+        <div data-id="228" class="discipline-summary-card" style="border-left: 4px solid #4F46E5;">
+          <div data-id="229" class="flex items-center gap-2 mb-2">
+            <span data-id="230" class="text-2xl">🧘</span>
+            <span data-id="231" class="font-bold text-base" style="color:var(--text);">Meditation</span>
+          </div>
+          <p data-id="232" class="text-3xl font-black tabular-nums mb-1" style="color:#4F46E5;">131</p>
+          <p data-id="233" class="text-xs" style="color:var(--text-muted);">sessions</p>
+          <div data-id="234" class="mt-2 text-xs" style="color:var(--text-muted);">
+            <p data-id="235">7,975 cal · 22.3 hrs</p>
+          </div>
+        </div>
+        <div data-id="236" class="discipline-summary-card" style="border-left: 4px solid #10B981;">
+          <div data-id="237" class="flex items-center gap-2 mb-2">
+            <span data-id="238" class="text-2xl">🤸</span>
+            <span data-id="239" class="font-bold text-base" style="color:var(--text);">Stretching</span>
+          </div>
+          <p data-id="240" class="text-3xl font-black tabular-nums mb-1" style="color:#10B981;">350</p>
+          <p data-id="241" class="text-xs" style="color:var(--text-muted);">sessions</p>
+          <div data-id="242" class="mt-2 text-xs" style="color:var(--text-muted);">
+            <p data-id="243">20,271 cal · 33.8 hrs</p>
+          </div>
+        </div>
+        <div data-id="244" class="discipline-summary-card" style="border-left: 4px solid #6B7280;">
+          <div data-id="245" class="flex items-center gap-2 mb-2">
+            <span data-id="246" class="text-2xl">🚶</span>
+            <span data-id="247" class="font-bold text-base" style="color:var(--text);">Walking</span>
+          </div>
+          <p data-id="248" class="text-3xl font-black tabular-nums mb-1" style="color:#6B7280;">2</p>
+          <p data-id="249" class="text-xs" style="color:var(--text-muted);">sessions</p>
+          <div data-id="250" class="mt-2 text-xs" style="color:var(--text-muted);">
+            <p data-id="251">811 cal · 1.6 hrs</p>
           </div>
         </div>
       </div>
 
-      <!-- SECTION 2: SVG MAP -->
-      <div data-id="262" style="background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:20px; overflow:hidden;">
-        <p data-id="263" style="font-size:13px; font-weight:700; color:var(--text-muted); margin-bottom:8px;">🗺️ Route Map · East Coast → Caribbean</p>
-        <svg data-id="264" id="journey-map" width="100%" viewBox="180 80 560 460" preserveAspectRatio="xMidYMid meet" style="display:block; border-radius:12px;" xmlns="http://www.w3.org/2000/svg">
-          <!-- L1: Ocean -->
-          <rect data-id="265" class="map-ocean" x="180" y="80" width="560" height="460" fill="#0d2137"/>
-          <!-- L2: US Mainland -->
-          <polygon data-id="266" class="map-land" fill="#2a4a2a" stroke="#3d5e3d" stroke-width="0.7"
-            points="180,80 740,80 740,102 700,106 660,112 630,120 590,128 570,131 559,133 559,151 526,163 517,170 508,196 481,229 431,239 427,262 425,298 413,331 427,352 419,364 430,390 420,400 415,415 410,439 408,445 400,450 390,448 380,440 370,430 355,415 338,400 320,390 300,380 270,375 240,370 210,360 190,355 180,360"/>
-          <!-- L3: Cuba -->
-          <ellipse data-id="267" class="map-land" cx="415" cy="472" rx="55" ry="11" transform="rotate(-10, 415, 472)" fill="#2a4a2a" stroke="#3d5e3d" stroke-width="0.7"/>
-          <!-- L4: Yucatan -->
-          <polygon data-id="268" class="map-land" fill="#2a4a2a" stroke="#3d5e3d" stroke-width="0.7"
-            points="180,480 180,540 240,540 280,530 296,503 290,495 270,488 240,482 210,480"/>
-          <!-- L5: Bahamas -->
-          <circle data-id="269" cx="490" cy="420" r="3" fill="#2a4a2a"/>
-          <circle data-id="270" cx="505" cy="435" r="2" fill="#2a4a2a"/>
-          <circle data-id="271" cx="478" cy="440" r="2.5" fill="#2a4a2a"/>
-          <!-- L6: Route polyline -->
-          <polyline data-id="272" class="journey-route"
-            points="558,133 559,151 526,163 517,170 508,196 481,229 431,239 427,262 425,298 413,331 427,352 419,364 446,416 410,439 397,466 296,503"
-            fill="none" stroke="#D50000" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
-            stroke-dasharray="1200" stroke-dashoffset="1200">
-            <animate data-id="273" attributeName="stroke-dashoffset" from="1200" to="0" dur="2.5s" fill="freeze" begin="0.3s"/>
-          </polyline>
-          <!-- L7: Stop circles -->
-          <!-- 1 Bangor PA -->
-          <g data-id="274"><circle data-id="275" cx="558" cy="133" r="11" fill="#16a34a" stroke="#fff" stroke-width="1.5"/><text data-id="276" x="558" y="133" font-size="9" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">1</text></g>
-          <!-- 2 Philadelphia -->
-          <g data-id="277"><circle data-id="278" cx="559" cy="151" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="279" x="559" y="151" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">2</text></g>
-          <!-- 3 Baltimore -->
-          <g data-id="280"><circle data-id="281" cx="526" cy="163" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="282" x="526" y="163" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">3</text></g>
-          <!-- 4 Washington DC -->
-          <g data-id="283"><circle data-id="284" cx="517" cy="170" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="285" x="517" y="170" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">4</text></g>
-          <!-- 5 Richmond VA -->
-          <g data-id="286"><circle data-id="287" cx="508" cy="196" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="288" x="508" y="196" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">5</text></g>
-          <!-- 6 Raleigh NC -->
-          <g data-id="289"><circle data-id="290" cx="481" cy="229" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="291" x="481" y="229" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">6</text></g>
-          <!-- 7 Charlotte NC -->
-          <g data-id="292"><circle data-id="293" cx="431" cy="239" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="294" x="431" y="239" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">7</text></g>
-          <!-- 8 Columbia SC -->
-          <g data-id="295"><circle data-id="296" cx="427" cy="262" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="297" x="427" y="262" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">8</text></g>
-          <!-- 9 Savannah GA -->
-          <g data-id="298"><circle data-id="299" cx="425" cy="298" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="300" x="425" y="298" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">9</text></g>
-          <!-- 10 Jacksonville FL -->
-          <g data-id="301"><circle data-id="302" cx="413" cy="331" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="303" x="413" y="331" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">10</text></g>
-          <!-- 11 Daytona Beach FL -->
-          <g data-id="304"><circle data-id="305" cx="427" cy="352" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="306" x="427" y="352" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">11</text></g>
-          <!-- 12 Orlando FL -->
-          <g data-id="307"><circle data-id="308" cx="419" cy="364" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="309" x="419" y="364" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">12</text></g>
-          <!-- 13 Miami FL -->
-          <g data-id="310"><circle data-id="311" cx="446" cy="416" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="312" x="446" y="416" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">13</text></g>
-          <!-- 14 Key West FL -->
-          <g data-id="313"><circle data-id="314" cx="410" cy="439" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="315" x="410" y="439" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">14</text></g>
-          <!-- 15 Havana Cuba -->
-          <g data-id="316"><circle data-id="317" cx="397" cy="466" r="9" fill="#c2410c" stroke="#fff" stroke-width="1.5"/><text data-id="318" x="397" y="466" font-size="8" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">15</text></g>
-          <!-- 16 Cancun -->
-          <g data-id="319">
-            <circle data-id="320" cx="296" cy="503" r="18" fill="none" stroke="#D50000" stroke-width="2" opacity="0.5">
-              <animate data-id="321" attributeName="r" values="14;22;14" dur="2s" repeatCount="indefinite"/>
-              <animate data-id="322" attributeName="opacity" values="0.6;0;0.6" dur="2s" repeatCount="indefinite"/>
-            </circle>
-            <circle data-id="323" cx="296" cy="503" r="12" fill="#D50000" stroke="#fff" stroke-width="2"/>
-            <text data-id="324" x="296" y="503" font-size="9" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="central">16</text>
-          </g>
-          <!-- Legend -->
-          <rect data-id="325" x="580" y="465" width="155" height="60" rx="6" fill="rgba(0,0,0,0.65)"/>
-          <circle data-id="326" cx="596" cy="481" r="7" fill="#16a34a"/>
-          <text data-id="327" x="608" y="485" fill="#e5e7eb" font-size="10" font-family="system-ui">Start (Bangor, PA)</text>
-          <circle data-id="328" cx="596" cy="500" r="7" fill="#c2410c"/>
-          <text data-id="329" x="608" y="504" fill="#e5e7eb" font-size="10" font-family="system-ui">Milestone stop</text>
-          <circle data-id="330" cx="596" cy="519" r="7" fill="#D50000"/>
-          <text data-id="331" x="608" y="523" fill="#e5e7eb" font-size="10" font-family="system-ui">Current position 📍</text>
-        </svg>
-      </div>
-
-      <!-- SECTION 3: HORIZONTAL SCROLLABLE STOP CARDS -->
-      <div data-id="332" style="margin-bottom:20px;">
-        <p data-id="333" style="font-size:13px; font-weight:700; color:var(--text-muted); margin-bottom:8px;">📍 All 16 Stops — Scroll to explore →</p>
-        <div data-id="334" style="width:100%; overflow-x:auto; padding-bottom:12px;">
-          <div data-id="335" class="stop-strip">
-            <!-- Stop 1 — Bangor PA -->
-            <div data-id="336" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid #22c55e; background:linear-gradient(145deg,#052e16,#14532d); cursor:default;">
-              <div data-id="337" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:#22c55e;">1</div>
-              <div data-id="338" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Bangor</div>
-              <div data-id="339" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Pennsylvania</div>
-              <div data-id="340" style="font-size:18px; margin-top:4px;">🏠</div>
-              <div data-id="341" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="342" style="font-weight:800; font-size:15px; color:#22c55e;">0 mi</div>
-              <div data-id="343" style="font-size:10px; color:#22c55e; margin-top:2px;">🏠 START</div>
-            </div>
-            <!-- Stop 2 — Philadelphia -->
-            <div data-id="344" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="345" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">2</div>
-              <div data-id="346" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Philadelphia</div>
-              <div data-id="347" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Pennsylvania</div>
-              <div data-id="348" style="font-size:18px; margin-top:4px;">🏙️</div>
-              <div data-id="349" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="350" style="font-weight:800; font-size:15px; color:#FF6B35;">85 mi</div>
-              <div data-id="351" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+85 mi this leg</div>
-            </div>
-            <!-- Stop 3 — Baltimore -->
-            <div data-id="352" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="353" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">3</div>
-              <div data-id="354" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Baltimore</div>
-              <div data-id="355" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Maryland</div>
-              <div data-id="356" style="font-size:18px; margin-top:4px;">⚓</div>
-              <div data-id="357" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="358" style="font-weight:800; font-size:15px; color:#FF6B35;">175 mi</div>
-              <div data-id="359" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+90 mi this leg</div>
-            </div>
-            <!-- Stop 4 — Washington DC -->
-            <div data-id="360" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="361" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">4</div>
-              <div data-id="362" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Washington</div>
-              <div data-id="363" style="font-size:11px; color:var(--text-muted); margin-top:2px;">DC</div>
-              <div data-id="364" style="font-size:18px; margin-top:4px;">🏛️</div>
-              <div data-id="365" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="366" style="font-weight:800; font-size:15px; color:#FF6B35;">215 mi</div>
-              <div data-id="367" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+40 mi this leg</div>
-            </div>
-            <!-- Stop 5 — Richmond -->
-            <div data-id="368" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="369" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">5</div>
-              <div data-id="370" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Richmond</div>
-              <div data-id="371" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Virginia</div>
-              <div data-id="372" style="font-size:18px; margin-top:4px;">🌿</div>
-              <div data-id="373" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="374" style="font-weight:800; font-size:15px; color:#FF6B35;">320 mi</div>
-              <div data-id="375" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+105 mi this leg</div>
-            </div>
-            <!-- Stop 6 — Raleigh -->
-            <div data-id="376" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="377" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">6</div>
-              <div data-id="378" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Raleigh</div>
-              <div data-id="379" style="font-size:11px; color:var(--text-muted); margin-top:2px;">North Carolina</div>
-              <div data-id="380" style="font-size:18px; margin-top:4px;">🌲</div>
-              <div data-id="381" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="382" style="font-weight:800; font-size:15px; color:#FF6B35;">490 mi</div>
-              <div data-id="383" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+170 mi this leg</div>
-            </div>
-            <!-- Stop 7 — Charlotte -->
-            <div data-id="384" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="385" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">7</div>
-              <div data-id="386" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Charlotte</div>
-              <div data-id="387" style="font-size:11px; color:var(--text-muted); margin-top:2px;">North Carolina</div>
-              <div data-id="388" style="font-size:18px; margin-top:4px;">🐝</div>
-              <div data-id="389" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="390" style="font-weight:800; font-size:15px; color:#FF6B35;">575 mi</div>
-              <div data-id="391" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+85 mi this leg</div>
-            </div>
-            <!-- Stop 8 — Columbia -->
-            <div data-id="392" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="393" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">8</div>
-              <div data-id="394" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Columbia</div>
-              <div data-id="395" style="font-size:11px; color:var(--text-muted); margin-top:2px;">South Carolina</div>
-              <div data-id="396" style="font-size:18px; margin-top:4px;">🌸</div>
-              <div data-id="397" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="398" style="font-weight:800; font-size:15px; color:#FF6B35;">680 mi</div>
-              <div data-id="399" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+105 mi this leg</div>
-            </div>
-            <!-- Stop 9 — Savannah -->
-            <div data-id="400" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="401" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">9</div>
-              <div data-id="402" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Savannah</div>
-              <div data-id="403" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Georgia</div>
-              <div data-id="404" style="font-size:18px; margin-top:4px;">🏰</div>
-              <div data-id="405" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="406" style="font-weight:800; font-size:15px; color:#FF6B35;">790 mi</div>
-              <div data-id="407" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+110 mi this leg</div>
-            </div>
-            <!-- Stop 10 — Jacksonville -->
-            <div data-id="408" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="409" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">10</div>
-              <div data-id="410" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Jacksonville</div>
-              <div data-id="411" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Florida</div>
-              <div data-id="412" style="font-size:18px; margin-top:4px;">🌴</div>
-              <div data-id="413" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="414" style="font-weight:800; font-size:15px; color:#FF6B35;">980 mi</div>
-              <div data-id="415" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+190 mi this leg</div>
-            </div>
-            <!-- Stop 11 — Daytona Beach -->
-            <div data-id="416" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="417" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">11</div>
-              <div data-id="418" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Daytona Beach</div>
-              <div data-id="419" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Florida</div>
-              <div data-id="420" style="font-size:18px; margin-top:4px;">🏁</div>
-              <div data-id="421" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="422" style="font-weight:800; font-size:15px; color:#FF6B35;">1,118 mi</div>
-              <div data-id="423" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+138 mi this leg</div>
-            </div>
-            <!-- Stop 12 — Orlando -->
-            <div data-id="424" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="425" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">12</div>
-              <div data-id="426" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Orlando</div>
-              <div data-id="427" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Florida</div>
-              <div data-id="428" style="font-size:18px; margin-top:4px;">🏰</div>
-              <div data-id="429" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="430" style="font-weight:800; font-size:15px; color:#FF6B35;">1,200 mi</div>
-              <div data-id="431" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+82 mi this leg</div>
-            </div>
-            <!-- Stop 13 — Miami -->
-            <div data-id="432" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="433" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">13</div>
-              <div data-id="434" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Miami</div>
-              <div data-id="435" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Florida</div>
-              <div data-id="436" style="font-size:18px; margin-top:4px;">🌊</div>
-              <div data-id="437" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="438" style="font-weight:800; font-size:15px; color:#FF6B35;">1,380 mi</div>
-              <div data-id="439" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+180 mi this leg</div>
-            </div>
-            <!-- Stop 14 — Key West -->
-            <div data-id="440" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="441" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">14</div>
-              <div data-id="442" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Key West</div>
-              <div data-id="443" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Florida</div>
-              <div data-id="444" style="font-size:18px; margin-top:4px;">🔑</div>
-              <div data-id="445" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="446" style="font-weight:800; font-size:15px; color:#FF6B35;">1,545 mi</div>
-              <div data-id="447" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+165 mi this leg</div>
-            </div>
-            <!-- Stop 15 — Havana -->
-            <div data-id="448" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid var(--border); background:var(--bg-card); cursor:default;">
-              <div data-id="449" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:linear-gradient(135deg,#c2410c,#D50000);">15</div>
-              <div data-id="450" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Havana</div>
-              <div data-id="451" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Cuba</div>
-              <div data-id="452" style="font-size:18px; margin-top:4px;">🇨🇺</div>
-              <div data-id="453" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="454" style="font-weight:800; font-size:15px; color:#FF6B35;">1,655 mi</div>
-              <div data-id="455" style="font-size:10px; color:var(--text-muted); margin-top:2px;">+110 mi this leg</div>
-            </div>
-            <!-- Stop 16 — Cancún -->
-            <div data-id="456" style="width:140px; min-width:140px; flex-shrink:0; border-radius:12px; padding:14px 12px; border:1px solid #D50000; background:linear-gradient(145deg,#2d0505,#450a0a); box-shadow:0 0 16px rgba(213,0,0,0.4); cursor:default;">
-              <div data-id="457" style="width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; color:#fff; background:#D50000;">16</div>
-              <div data-id="458" style="font-weight:700; font-size:13px; color:var(--text); margin-top:8px; line-height:1.2;">Cancún</div>
-              <div data-id="459" style="font-size:11px; color:var(--text-muted); margin-top:2px;">Mexico</div>
-              <div data-id="460" style="font-size:18px; margin-top:4px;">🇲🇽</div>
-              <div data-id="461" style="border-top:1px solid var(--border); margin:8px 0;"></div>
-              <div data-id="462" style="font-weight:800; font-size:15px; color:#D50000;">2,114 mi</div>
-              <div data-id="463" style="font-size:10px; color:#D50000; margin-top:2px;"><span data-id="464" class="blink-text">📍 YOU ARE HERE!</span></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SECTION 4: BOTTOM STAT ROW -->
-      <div data-id="465" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div data-id="466" style="background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:20px; text-align:center;">
-          <div data-id="467" style="font-size:2rem; margin-bottom:4px;">🌡️</div>
-          <div data-id="468" style="font-size:18px; font-weight:800; color:var(--text);">Climate Achieved</div>
-          <div data-id="469" style="font-size:14px; font-weight:700; color:var(--text); margin-top:4px;">PA winters → Caribbean sun</div>
-          <div data-id="470" style="font-size:12px; color:var(--text-muted); margin-top:4px;">That's a ~30°F year-round temperature upgrade! ☀️</div>
-        </div>
-        <div data-id="471" style="background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:20px; text-align:center;">
-          <div data-id="472" style="font-size:2rem; margin-bottom:4px;">⚡</div>
-          <div data-id="473" style="font-size:18px; font-weight:800; color:var(--text);">Energy Output</div>
-          <div data-id="474" style="font-size:14px; font-weight:700; color:var(--text); margin-top:4px;">62,842 kJ generated</div>
-          <div data-id="475" style="font-size:12px; color:var(--text-muted); margin-top:4px;">Enough to power a US home for ~17 hours of riding!</div>
-        </div>
-        <div data-id="476" style="background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:20px; text-align:center;">
-          <div data-id="477" style="font-size:2rem; margin-bottom:4px;">🚴</div>
-          <div data-id="478" style="font-size:18px; font-weight:800; color:var(--text);">Avg per Ride</div>
-          <div data-id="479" style="font-size:14px; font-weight:700; color:var(--text); margin-top:4px;">6.28 miles / session</div>
-          <div data-id="480" style="font-size:12px; color:var(--text-muted); margin-top:4px;">337 cycling sessions · avg 187 kJ each</div>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- ==================== TAB 5: TOP RIDES ==================== -->
-    <div data-id="481" id="panel-toprides" class="tab-panel">
-      <h2 data-id="482" class="text-xl md:text-2xl font-bold mb-1" style="color:var(--text-heading);">Your 🔥 Personal Best Rides</h2>
-      <p data-id="483" class="text-sm mb-6" style="color:var(--text-muted);">Ranked by power output (kJ)</p>
-
-      <!-- Featured #1 Ride -->
-      <div data-id="484" class="ride-card featured mb-4">
-        <div data-id="485" class="flex items-start gap-3">
-          <div data-id="486" class="text-3xl">🥇</div>
-          <div data-id="487" class="flex-1">
-            <div data-id="488" class="flex flex-wrap items-center gap-2 mb-1">
-              <span data-id="489" class="text-xs font-bold px-2 py-0.5 rounded-full" style="background:rgba(213,0,0,0.2);color:#ff4444;">PERSONAL BEST 🏆</span>
-              <span data-id="490" class="text-xs" style="color:var(--text-muted);">👑</span>
-            </div>
-            <p data-id="491" class="font-bold text-base md:text-lg" style="color:var(--text);">90 min Power Zone Endurance Ride</p>
-            <p data-id="492" class="text-sm" style="color:var(--text-muted);">Matt Wilpers · Mar 20, 2026</p>
-            <div data-id="493" class="flex flex-wrap gap-4 mt-3">
-              <div data-id="494">
-                <p data-id="495" class="text-2xl md:text-3xl font-black tabular-nums" style="color:var(--pelo-red);">1,007 <span data-id="496" class="text-sm font-semibold">kJ</span></p>
-              </div>
-              <div data-id="497" class="text-sm flex flex-col justify-center" style="color:var(--text-muted);">
-                <span data-id="498">31.11 mi · 90 min</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Rides 2-5 -->
-      <div data-id="499" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
-        <div data-id="500" class="ride-card">
-          <div data-id="501" class="flex items-start gap-3">
-            <div data-id="502" class="text-2xl">🥈</div>
-            <div data-id="503" class="flex-1">
-              <p data-id="504" class="font-bold text-sm" style="color:var(--text);">75 min Power Zone Endurance Ride</p>
-              <p data-id="505" class="text-xs" style="color:var(--text-muted);">Matt Wilpers · Apr 25, 2026</p>
-              <div data-id="506" class="flex items-baseline gap-2 mt-2">
-                <p data-id="507" class="text-xl font-black tabular-nums" style="color:var(--pelo-orange);">819 <span data-id="508" class="text-xs font-semibold">kJ</span></p>
-                <span data-id="509" class="text-xs" style="color:var(--text-muted);">25.73 mi · 75 min</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div data-id="510" class="ride-card">
-          <div data-id="511" class="flex items-start gap-3">
-            <div data-id="512" class="text-2xl">🥉</div>
-            <div data-id="513" class="flex-1">
-              <p data-id="514" class="font-bold text-sm" style="color:var(--text);">75 min Power Zone Endurance Ride</p>
-              <p data-id="515" class="text-xs" style="color:var(--text-muted);">Matt Wilpers · Jan 17, 2026</p>
-              <div data-id="516" class="flex items-baseline gap-2 mt-2">
-                <p data-id="517" class="text-xl font-black tabular-nums" style="color:#CD7F32;">769 <span data-id="518" class="text-xs font-semibold">kJ</span></p>
-                <span data-id="519" class="text-xs" style="color:var(--text-muted);">25.06 mi · 75 min</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div data-id="520" class="ride-card">
-          <div data-id="521" class="flex items-start gap-3">
-            <div data-id="522" class="text-2xl">4️⃣</div>
-            <div data-id="523" class="flex-1">
-              <p data-id="524" class="font-bold text-sm" style="color:var(--text);">60 min Power Zone Endurance Ride</p>
-              <p data-id="525" class="text-xs" style="color:var(--text-muted);">Matt Wilpers · Jun 14, 2026</p>
-              <div data-id="526" class="flex items-baseline gap-2 mt-2">
-                <p data-id="527" class="text-xl font-black tabular-nums" style="color:var(--text);">677 <span data-id="528" class="text-xs font-semibold">kJ</span></p>
-                <span data-id="529" class="text-xs" style="color:var(--text-muted);">20.83 mi · 60 min</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div data-id="530" class="ride-card">
-          <div data-id="531" class="flex items-start gap-3">
-            <div data-id="532" class="text-2xl">5️⃣</div>
-            <div data-id="533" class="flex-1">
-              <p data-id="534" class="font-bold text-sm" style="color:var(--text);">60 min Power Zone Endurance Ride</p>
-              <p data-id="535" class="text-xs" style="color:var(--text-muted);">Ben Alldis · Apr 11, 2026</p>
-              <div data-id="536" class="flex items-baseline gap-2 mt-2">
-                <p data-id="537" class="text-xl font-black tabular-nums" style="color:var(--text);">668 <span data-id="538" class="text-xs font-semibold">kJ</span></p>
-                <span data-id="539" class="text-xs" style="color:var(--text-muted);">20.72 mi · 60 min</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Output Comparison Chart -->
-      <div data-id="540" class="chart-card mb-6">
-        <h3 data-id="541" class="text-sm font-semibold mb-3 flex items-center gap-2" style="color:var(--text);">
-          <i data-id="542" data-lucide="zap" class="w-4 h-4" style="color:var(--pelo-orange);"></i> Output Comparison
-        </h3>
-        <div data-id="543" class="relative" style="height:260px;">
-          <canvas data-id="544" id="chart-output-compare"></canvas>
-        </div>
-      </div>
-
-      <!-- Power Profile -->
-      <div data-id="545" class="chart-card">
-        <h3 data-id="546" class="text-sm font-semibold mb-4 flex items-center gap-2" style="color:var(--text);">
-          <i data-id="547" data-lucide="gauge" class="w-4 h-4" style="color:var(--pelo-red);"></i> Power Profile
-        </h3>
-        <div data-id="548" class="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <div data-id="549" class="text-center">
-            <p data-id="550" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Total Output</p>
-            <p data-id="551" class="text-lg font-bold tabular-nums" style="color:var(--pelo-red);">62,842 kJ</p>
-          </div>
-          <div data-id="552" class="text-center">
-            <p data-id="553" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Avg / Ride</p>
-            <p data-id="554" class="text-lg font-bold tabular-nums" style="color:var(--pelo-orange);">186.5 kJ</p>
-          </div>
-          <div data-id="555" class="text-center">
-            <p data-id="556" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Peak Output</p>
-            <p data-id="557" class="text-lg font-bold tabular-nums" style="color:var(--text);">1,007 kJ</p>
-            <p data-id="558" class="text-xs" style="color:var(--text-muted);">Mar 20</p>
-          </div>
-          <div data-id="559" class="text-center">
-            <p data-id="560" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Cycling Rides</p>
-            <p data-id="561" class="text-lg font-bold tabular-nums" style="color:var(--text);">337</p>
-          </div>
-          <div data-id="562" class="text-center">
-            <p data-id="563" class="text-xs uppercase tracking-wide mb-1" style="color:var(--text-muted);">Dominance</p>
-            <p data-id="564" class="text-lg font-bold" style="color:var(--text);">Matt Wilpers</p>
-            <p data-id="565" class="text-xs" style="color:var(--text-muted);">4 of top 5 rides!</p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ==================== TAB 6: WORKOUT TYPES ==================== -->
-    <div data-id="566" id="panel-types" class="tab-panel">
-      <!-- ROW 1: 5 Discipline Summary Cards -->
-      <div data-id="567" class="flex gap-3 overflow-x-auto pb-3 mb-6" style="-webkit-overflow-scrolling:touch;">
-        <div data-id="568" class="discipline-summary-card" style="border-left: 4px solid #D50000;">
-          <div data-id="569" class="flex items-center gap-2 mb-2">
-            <span data-id="570" class="text-2xl">🚴</span>
-            <span data-id="571" class="font-bold text-base" style="color:var(--text);">Cycling</span>
-          </div>
-          <p data-id="572" class="text-3xl font-black tabular-nums mb-1" style="color:var(--pelo-red);">337</p>
-          <p data-id="573" class="text-xs" style="color:var(--text-muted);">sessions</p>
-          <div data-id="574" class="mt-2 text-xs" style="color:var(--text-muted);">
-            <p data-id="575">100,174 cal · 109.1 hrs</p>
-          </div>
-        </div>
-        <div data-id="576" class="discipline-summary-card" style="border-left: 4px solid #FF6B35;">
-          <div data-id="577" class="flex items-center gap-2 mb-2">
-            <span data-id="578" class="text-2xl">🏋️</span>
-            <span data-id="579" class="font-bold text-base" style="color:var(--text);">Strength</span>
-          </div>
-          <p data-id="580" class="text-3xl font-black tabular-nums mb-1" style="color:var(--pelo-orange);">233</p>
-          <p data-id="581" class="text-xs" style="color:var(--text-muted);">sessions</p>
-          <div data-id="582" class="mt-2 text-xs" style="color:var(--text-muted);">
-            <p data-id="583">27,740 cal · 45.1 hrs</p>
-          </div>
-        </div>
-        <div data-id="584" class="discipline-summary-card" style="border-left: 4px solid #4F46E5;">
-          <div data-id="585" class="flex items-center gap-2 mb-2">
-            <span data-id="586" class="text-2xl">🧘</span>
-            <span data-id="587" class="font-bold text-base" style="color:var(--text);">Meditation</span>
-          </div>
-          <p data-id="588" class="text-3xl font-black tabular-nums mb-1" style="color:#4F46E5;">131</p>
-          <p data-id="589" class="text-xs" style="color:var(--text-muted);">sessions</p>
-          <div data-id="590" class="mt-2 text-xs" style="color:var(--text-muted);">
-            <p data-id="591">7,975 cal · 22.3 hrs</p>
-          </div>
-        </div>
-        <div data-id="592" class="discipline-summary-card" style="border-left: 4px solid #10B981;">
-          <div data-id="593" class="flex items-center gap-2 mb-2">
-            <span data-id="594" class="text-2xl">🤸</span>
-            <span data-id="595" class="font-bold text-base" style="color:var(--text);">Stretching</span>
-          </div>
-          <p data-id="596" class="text-3xl font-black tabular-nums mb-1" style="color:#10B981;">350</p>
-          <p data-id="597" class="text-xs" style="color:var(--text-muted);">sessions</p>
-          <div data-id="598" class="mt-2 text-xs" style="color:var(--text-muted);">
-            <p data-id="599">20,271 cal · 33.8 hrs</p>
-          </div>
-        </div>
-        <div data-id="600" class="discipline-summary-card" style="border-left: 4px solid #6B7280;">
-          <div data-id="601" class="flex items-center gap-2 mb-2">
-            <span data-id="602" class="text-2xl">🚶</span>
-            <span data-id="603" class="font-bold text-base" style="color:var(--text);">Walking</span>
-          </div>
-          <p data-id="604" class="text-3xl font-black tabular-nums mb-1" style="color:#6B7280;">2</p>
-          <p data-id="605" class="text-xs" style="color:var(--text-muted);">sessions</p>
-          <div data-id="606" class="mt-2 text-xs" style="color:var(--text-muted);">
-            <p data-id="607">811 cal · 1.6 hrs</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- ROW 2: Two Charts Side by Side -->
-      <div data-id="608" class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-6">
-        <div data-id="609" class="chart-card md:col-span-7">
-          <h3 data-id="610" class="text-sm font-semibold mb-3 flex items-center gap-2" style="color:var(--text);">
+      <div data-id="252" class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-6">
+        <div data-id="253" class="chart-card md:col-span-7">
+          <h3 data-id="254" class="text-sm font-semibold mb-3 flex items-center gap-2" style="color:var(--text);">
             📅 Monthly Workout Mix
           </h3>
-          <div data-id="611" class="relative" style="height:320px;">
-            <canvas data-id="612" id="chart-monthly-mix"></canvas>
+          <div data-id="255" class="relative" style="height:320px;">
+            <canvas data-id="256" id="chart-monthly-mix"></canvas>
           </div>
-          <div data-id="613" class="flex flex-wrap gap-3 mt-3 text-xs" style="color:var(--text-muted);">
-            <span data-id="614" class="flex items-center gap-1"><span data-id="615" class="w-3 h-3 rounded-sm inline-block" style="background:#D50000;"></span> Cycling</span>
-            <span data-id="616" class="flex items-center gap-1"><span data-id="617" class="w-3 h-3 rounded-sm inline-block" style="background:#FF6B35;"></span> Strength</span>
-            <span data-id="618" class="flex items-center gap-1"><span data-id="619" class="w-3 h-3 rounded-sm inline-block" style="background:#10B981;"></span> Stretching</span>
-            <span data-id="620" class="flex items-center gap-1"><span data-id="621" class="w-3 h-3 rounded-sm inline-block" style="background:#4F46E5;"></span> Meditation</span>
-            <span data-id="622" class="flex items-center gap-1"><span data-id="623" class="w-3 h-3 rounded-sm inline-block" style="background:#6B7280;"></span> Walking</span>
+          <div data-id="257" class="flex flex-wrap gap-3 mt-3 text-xs" style="color:var(--text-muted);">
+            <span data-id="258" class="flex items-center gap-1"><span data-id="259" class="w-3 h-3 rounded-sm inline-block" style="background:#D50000;"></span> Cycling</span>
+            <span data-id="260" class="flex items-center gap-1"><span data-id="261" class="w-3 h-3 rounded-sm inline-block" style="background:#FF6B35;"></span> Strength</span>
+            <span data-id="262" class="flex items-center gap-1"><span data-id="263" class="w-3 h-3 rounded-sm inline-block" style="background:#10B981;"></span> Stretching</span>
+            <span data-id="264" class="flex items-center gap-1"><span data-id="265" class="w-3 h-3 rounded-sm inline-block" style="background:#4F46E5;"></span> Meditation</span>
+            <span data-id="266" class="flex items-center gap-1"><span data-id="267" class="w-3 h-3 rounded-sm inline-block" style="background:#6B7280;"></span> Walking</span>
           </div>
         </div>
-        <div data-id="624" class="chart-card md:col-span-5">
-          <h3 data-id="625" class="text-sm font-semibold mb-3 flex items-center gap-2" style="color:var(--text);">
+        <div data-id="268" class="chart-card md:col-span-5">
+          <h3 data-id="269" class="text-sm font-semibold mb-3 flex items-center gap-2" style="color:var(--text);">
             🎯 Total Sessions
           </h3>
-          <div data-id="626" class="relative" style="height:320px;">
-            <canvas data-id="627" id="chart-disc-totals"></canvas>
+          <div data-id="270" class="relative" style="height:320px;">
+            <canvas data-id="271" id="chart-disc-totals"></canvas>
           </div>
         </div>
       </div>
 
-      <!-- ROW 3: Four Discipline Deep-Dive Cards -->
-      <div data-id="628" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-        <!-- CYCLING BREAKDOWN -->
-        <div data-id="629" class="discipline-card" style="border-left: 3px solid #D50000;">
-          <h3 data-id="630" class="text-sm font-bold mb-1 flex items-center gap-2" style="color:var(--text);">🚴 Cycling Breakdown</h3>
-          <p data-id="631" class="text-xs mb-3" style="color:var(--text-muted);">337 rides • 2,113.6 mi • avg 19.4 min/session</p>
-          <div data-id="632" class="space-y-2">
-            <div data-id="633" class="flex items-center gap-2 text-xs"><span data-id="634" class="w-20 text-right" style="color:var(--text-muted);">Warm Up</span><div data-id="635" class="progress-bar-container"><div data-id="636" class="progress-bar-fill" style="width:32.3%;background:#f87171;"></div></div><span data-id="637" style="color:var(--text);">109</span><span data-id="638" style="color:var(--text-muted);">32%</span></div>
-            <div data-id="639" class="flex items-center gap-2 text-xs"><span data-id="640" class="w-20 text-right" style="color:var(--text-muted);">Cool Down</span><div data-id="641" class="progress-bar-container"><div data-id="642" class="progress-bar-fill" style="width:30.6%;background:#ef4444;"></div></div><span data-id="643" style="color:var(--text);">103</span><span data-id="644" style="color:var(--text-muted);">31%</span></div>
-            <div data-id="645" class="flex items-center gap-2 text-xs"><span data-id="646" class="w-20 text-right" style="color:var(--text-muted);">Power Zone ⚡</span><div data-id="647" class="progress-bar-container"><div data-id="648" class="progress-bar-fill" style="width:24.3%;background:#D50000;"></div></div><span data-id="649" style="color:var(--text);">82</span><span data-id="650" style="color:var(--text-muted);">24%</span></div>
-            <div data-id="651" class="flex items-center gap-2 text-xs"><span data-id="652" class="w-20 text-right" style="color:var(--text-muted);">Music</span><div data-id="653" class="progress-bar-container"><div data-id="654" class="progress-bar-fill" style="width:3.3%;background:#fb923c;"></div></div><span data-id="655" style="color:var(--text);">11</span><span data-id="656" style="color:var(--text-muted);">3%</span></div>
-            <div data-id="657" class="flex items-center gap-2 text-xs"><span data-id="658" class="w-20 text-right" style="color:var(--text-muted);">Low Impact</span><div data-id="659" class="progress-bar-container"><div data-id="660" class="progress-bar-fill" style="width:2.4%;background:#fca5a5;"></div></div><span data-id="661" style="color:var(--text);">8</span><span data-id="662" style="color:var(--text-muted);">2%</span></div>
-            <div data-id="663" class="flex items-center gap-2 text-xs"><span data-id="664" class="w-20 text-right" style="color:var(--text-muted);">Theme</span><div data-id="665" class="progress-bar-container"><div data-id="666" class="progress-bar-fill" style="width:1.8%;background:#fcd34d;"></div></div><span data-id="667" style="color:var(--text);">6</span><span data-id="668" style="color:var(--text-muted);">2%</span></div>
-            <div data-id="669" class="flex items-center gap-2 text-xs"><span data-id="670" class="w-20 text-right" style="color:var(--text-muted);">Pro Cyclist</span><div data-id="671" class="progress-bar-container"><div data-id="672" class="progress-bar-fill" style="width:1.5%;background:#fde68a;"></div></div><span data-id="673" style="color:var(--text);">5</span><span data-id="674" style="color:var(--text-muted);">1%</span></div>
-            <div data-id="675" class="flex items-center gap-2 text-xs"><span data-id="676" class="w-20 text-right" style="color:var(--text-muted);">Climb</span><div data-id="677" class="progress-bar-container"><div data-id="678" class="progress-bar-fill" style="width:0.3%;background:#fef3c7;"></div></div><span data-id="679" style="color:var(--text);">1</span><span data-id="680" style="color:var(--text-muted);">&lt;1%</span></div>
+      <div data-id="272" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <div data-id="273" class="discipline-card" style="border-left: 3px solid #D50000;">
+          <h3 data-id="274" class="text-sm font-bold mb-1 flex items-center gap-2" style="color:var(--text);">🚴 Cycling Breakdown</h3>
+          <p data-id="275" class="text-xs mb-3" style="color:var(--text-muted);">337 rides • 2,113.6 mi • avg 19.4 min/session</p>
+          <div data-id="276" class="space-y-2">
+            <div data-id="277" class="flex items-center gap-2 text-xs"><span data-id="278" class="w-20 text-right" style="color:var(--text-muted);">Warm Up</span><div data-id="279" class="progress-bar-container"><div data-id="280" class="progress-bar-fill" style="width:32.3%;background:#f87171;"></div></div><span data-id="281" style="color:var(--text);">109</span><span data-id="282" style="color:var(--text-muted);">32%</span></div>
+            <div data-id="283" class="flex items-center gap-2 text-xs"><span data-id="284" class="w-20 text-right" style="color:var(--text-muted);">Cool Down</span><div data-id="285" class="progress-bar-container"><div data-id="286" class="progress-bar-fill" style="width:30.6%;background:#ef4444;"></div></div><span data-id="287" style="color:var(--text);">103</span><span data-id="288" style="color:var(--text-muted);">31%</span></div>
+            <div data-id="289" class="flex items-center gap-2 text-xs"><span data-id="290" class="w-20 text-right" style="color:var(--text-muted);">Power Zone ⚡</span><div data-id="291" class="progress-bar-container"><div data-id="292" class="progress-bar-fill" style="width:24.3%;background:#D50000;"></div></div><span data-id="293" style="color:var(--text);">82</span><span data-id="294" style="color:var(--text-muted);">24%</span></div>
+            <div data-id="295" class="flex items-center gap-2 text-xs"><span data-id="296" class="w-20 text-right" style="color:var(--text-muted);">Music</span><div data-id="297" class="progress-bar-container"><div data-id="298" class="progress-bar-fill" style="width:3.3%;background:#fb923c;"></div></div><span data-id="299" style="color:var(--text);">11</span><span data-id="300" style="color:var(--text-muted);">3%</span></div>
+            <div data-id="301" class="flex items-center gap-2 text-xs"><span data-id="302" class="w-20 text-right" style="color:var(--text-muted);">Low Impact</span><div data-id="303" class="progress-bar-container"><div data-id="304" class="progress-bar-fill" style="width:2.4%;background:#fca5a5;"></div></div><span data-id="305" style="color:var(--text);">8</span><span data-id="306" style="color:var(--text-muted);">2%</span></div>
+            <div data-id="307" class="flex items-center gap-2 text-xs"><span data-id="308" class="w-20 text-right" style="color:var(--text-muted);">Theme</span><div data-id="309" class="progress-bar-container"><div data-id="310" class="progress-bar-fill" style="width:1.8%;background:#fcd34d;"></div></div><span data-id="311" style="color:var(--text);">6</span><span data-id="312" style="color:var(--text-muted);">2%</span></div>
+            <div data-id="313" class="flex items-center gap-2 text-xs"><span data-id="314" class="w-20 text-right" style="color:var(--text-muted);">Pro Cyclist</span><div data-id="315" class="progress-bar-container"><div data-id="316" class="progress-bar-fill" style="width:1.5%;background:#fde68a;"></div></div><span data-id="317" style="color:var(--text);">5</span><span data-id="318" style="color:var(--text-muted);">1%</span></div>
+            <div data-id="319" class="flex items-center gap-2 text-xs"><span data-id="320" class="w-20 text-right" style="color:var(--text-muted);">Climb</span><div data-id="321" class="progress-bar-container"><div data-id="322" class="progress-bar-fill" style="width:0.3%;background:#fef3c7;"></div></div><span data-id="323" style="color:var(--text);">1</span><span data-id="324" style="color:var(--text-muted);">&lt;1%</span></div>
           </div>
-          <p data-id="681" class="text-xs mt-3 font-medium" style="color:var(--pelo-red);">Power Zone: avg 488 kJ / 15.5 mi per ride 🔥</p>
+          <p data-id="325" class="text-xs mt-3 font-medium" style="color:var(--pelo-red);">Power Zone: avg 488 kJ / 15.5 mi per ride 🔥</p>
         </div>
 
-        <!-- STRENGTH BREAKDOWN -->
-        <div data-id="682" class="discipline-card" style="border-left: 3px solid #FF6B35;">
-          <h3 data-id="683" class="text-sm font-bold mb-1 flex items-center gap-2" style="color:var(--text);">🏋️ Strength Breakdown</h3>
-          <p data-id="684" class="text-xs mb-3" style="color:var(--text-muted);">233 sessions • 27,740 cal • avg 11.6 min/session</p>
-          <div data-id="685" class="space-y-2">
-            <div data-id="686" class="flex items-center gap-2 text-xs"><span data-id="687" class="w-28 text-right" style="color:var(--text-muted);">Core</span><div data-id="688" class="progress-bar-container"><div data-id="689" class="progress-bar-fill" style="width:49.8%;background:#FF6B35;"></div></div><span data-id="690" style="color:var(--text);">116</span><span data-id="691" style="color:var(--text-muted);">50%</span></div>
-            <div data-id="692" class="flex items-center gap-2 text-xs"><span data-id="693" class="w-28 text-right" style="color:var(--text-muted);">Upper Body</span><div data-id="694" class="progress-bar-container"><div data-id="695" class="progress-bar-fill" style="width:46.4%;background:#fb923c;"></div></div><span data-id="696" style="color:var(--text);">108</span><span data-id="697" style="color:var(--text-muted);">46%</span></div>
-            <div data-id="698" class="flex items-center gap-2 text-xs"><span data-id="699" class="w-28 text-right" style="color:var(--text-muted);">Arms & LW</span><div data-id="700" class="progress-bar-container"><div data-id="701" class="progress-bar-fill" style="width:3.4%;background:#fcd34d;"></div></div><span data-id="702" style="color:var(--text);">8</span><span data-id="703" style="color:var(--text-muted);">3%</span></div>
-            <div data-id="704" class="flex items-center gap-2 text-xs"><span data-id="705" class="w-28 text-right" style="color:var(--text-muted);">Full Body</span><div data-id="706" class="progress-bar-container"><div data-id="707" class="progress-bar-fill" style="width:0.4%;background:#fef3c7;"></div></div><span data-id="708" style="color:var(--text);">1</span><span data-id="709" style="color:var(--text-muted);">&lt;1%</span></div>
+        <div data-id="326" class="discipline-card" style="border-left: 3px solid #FF6B35;">
+          <h3 data-id="327" class="text-sm font-bold mb-1 flex items-center gap-2" style="color:var(--text);">🏋️ Strength Breakdown</h3>
+          <p data-id="328" class="text-xs mb-3" style="color:var(--text-muted);">233 sessions • 27,740 cal • avg 11.6 min/session</p>
+          <div data-id="329" class="space-y-2">
+            <div data-id="330" class="flex items-center gap-2 text-xs"><span data-id="331" class="w-28 text-right" style="color:var(--text-muted);">Core</span><div data-id="332" class="progress-bar-container"><div data-id="333" class="progress-bar-fill" style="width:49.8%;background:#FF6B35;"></div></div><span data-id="334" style="color:var(--text);">116</span><span data-id="335" style="color:var(--text-muted);">50%</span></div>
+            <div data-id="336" class="flex items-center gap-2 text-xs"><span data-id="337" class="w-28 text-right" style="color:var(--text-muted);">Upper Body</span><div data-id="338" class="progress-bar-container"><div data-id="339" class="progress-bar-fill" style="width:46.4%;background:#fb923c;"></div></div><span data-id="340" style="color:var(--text);">108</span><span data-id="341" style="color:var(--text-muted);">46%</span></div>
+            <div data-id="342" class="flex items-center gap-2 text-xs"><span data-id="343" class="w-28 text-right" style="color:var(--text-muted);">Arms & LW</span><div data-id="344" class="progress-bar-container"><div data-id="345" class="progress-bar-fill" style="width:3.4%;background:#fcd34d;"></div></div><span data-id="346" style="color:var(--text);">8</span><span data-id="347" style="color:var(--text-muted);">3%</span></div>
+            <div data-id="348" class="flex items-center gap-2 text-xs"><span data-id="349" class="w-28 text-right" style="color:var(--text-muted);">Full Body</span><div data-id="350" class="progress-bar-container"><div data-id="351" class="progress-bar-fill" style="width:0.4%;background:#fef3c7;"></div></div><span data-id="352" style="color:var(--text);">1</span><span data-id="353" style="color:var(--text-muted);">&lt;1%</span></div>
           </div>
-          <p data-id="710" class="text-xs mt-3 font-medium" style="color:var(--pelo-orange);">Upper Body burns 5.3× more cal than Core per session 💪</p>
+          <p data-id="354" class="text-xs mt-3 font-medium" style="color:var(--pelo-orange);">Upper Body burns 5.3× more cal than Core per session 💪</p>
         </div>
 
-        <!-- MEDITATION BREAKDOWN -->
-        <div data-id="711" class="discipline-card" style="border-left: 3px solid #4F46E5;">
-          <h3 data-id="712" class="text-sm font-bold mb-1 flex items-center gap-2" style="color:var(--text);">🧘 Meditation Breakdown</h3>
-          <p data-id="713" class="text-xs mb-3" style="color:var(--text-muted);">131 sessions • 7,975 cal • avg 10.2 min/session</p>
-          <div data-id="714" class="space-y-2">
-            <div data-id="715" class="flex items-center gap-2 text-xs"><span data-id="716" class="w-28 text-right" style="color:var(--text-muted);">Theme</span><div data-id="717" class="progress-bar-container"><div data-id="718" class="progress-bar-fill" style="width:40.5%;background:#4F46E5;"></div></div><span data-id="719" style="color:var(--text);">53</span><span data-id="720" style="color:var(--text-muted);">40%</span></div>
-            <div data-id="721" class="flex items-center gap-2 text-xs"><span data-id="722" class="w-28 text-right" style="color:var(--text-muted);">Morning</span><div data-id="723" class="progress-bar-container"><div data-id="724" class="progress-bar-fill" style="width:33.6%;background:#6366f1;"></div></div><span data-id="725" style="color:var(--text);">44</span><span data-id="726" style="color:var(--text-muted);">34%</span></div>
-            <div data-id="727" class="flex items-center gap-2 text-xs"><span data-id="728" class="w-28 text-right" style="color:var(--text-muted);">Relaxation</span><div data-id="729" class="progress-bar-container"><div data-id="730" class="progress-bar-fill" style="width:16%;background:#818cf8;"></div></div><span data-id="731" style="color:var(--text);">21</span><span data-id="732" style="color:var(--text-muted);">16%</span></div>
-            <div data-id="733" class="flex items-center gap-2 text-xs"><span data-id="734" class="w-28 text-right" style="color:var(--text-muted);">Emotions</span><div data-id="735" class="progress-bar-container"><div data-id="736" class="progress-bar-fill" style="width:6.1%;background:#a5b4fc;"></div></div><span data-id="737" style="color:var(--text);">8</span><span data-id="738" style="color:var(--text-muted);">6%</span></div>
-            <div data-id="739" class="flex items-center gap-2 text-xs"><span data-id="740" class="w-28 text-right" style="color:var(--text-muted);">Family</span><div data-id="741" class="progress-bar-container"><div data-id="742" class="progress-bar-fill" style="width:3.1%;background:#c7d2fe;"></div></div><span data-id="743" style="color:var(--text);">4</span><span data-id="744" style="color:var(--text-muted);">3%</span></div>
-            <div data-id="745" class="flex items-center gap-2 text-xs"><span data-id="746" class="w-28 text-right" style="color:var(--text-muted);">Breath</span><div data-id="747" class="progress-bar-container"><div data-id="748" class="progress-bar-fill" style="width:0.8%;background:#e0e7ff;"></div></div><span data-id="749" style="color:var(--text);">1</span><span data-id="750" style="color:var(--text-muted);">&lt;1%</span></div>
+        <div data-id="355" class="discipline-card" style="border-left: 3px solid #4F46E5;">
+          <h3 data-id="356" class="text-sm font-bold mb-1 flex items-center gap-2" style="color:var(--text);">🧘 Meditation Breakdown</h3>
+          <p data-id="357" class="text-xs mb-3" style="color:var(--text-muted);">131 sessions • 7,975 cal • avg 10.2 min/session</p>
+          <div data-id="358" class="space-y-2">
+            <div data-id="359" class="flex items-center gap-2 text-xs"><span data-id="360" class="w-28 text-right" style="color:var(--text-muted);">Theme</span><div data-id="361" class="progress-bar-container"><div data-id="362" class="progress-bar-fill" style="width:40.5%;background:#4F46E5;"></div></div><span data-id="363" style="color:var(--text);">53</span><span data-id="364" style="color:var(--text-muted);">40%</span></div>
+            <div data-id="365" class="flex items-center gap-2 text-xs"><span data-id="366" class="w-28 text-right" style="color:var(--text-muted);">Morning</span><div data-id="367" class="progress-bar-container"><div data-id="368" class="progress-bar-fill" style="width:33.6%;background:#6366f1;"></div></div><span data-id="369" style="color:var(--text);">44</span><span data-id="370" style="color:var(--text-muted);">34%</span></div>
+            <div data-id="371" class="flex items-center gap-2 text-xs"><span data-id="372" class="w-28 text-right" style="color:var(--text-muted);">Relaxation</span><div data-id="373" class="progress-bar-container"><div data-id="374" class="progress-bar-fill" style="width:16%;background:#818cf8;"></div></div><span data-id="375" style="color:var(--text);">21</span><span data-id="376" style="color:var(--text-muted);">16%</span></div>
+            <div data-id="377" class="flex items-center gap-2 text-xs"><span data-id="378" class="w-28 text-right" style="color:var(--text-muted);">Emotions</span><div data-id="379" class="progress-bar-container"><div data-id="380" class="progress-bar-fill" style="width:6.1%;background:#a5b4fc;"></div></div><span data-id="381" style="color:var(--text);">8</span><span data-id="382" style="color:var(--text-muted);">6%</span></div>
+            <div data-id="383" class="flex items-center gap-2 text-xs"><span data-id="384" class="w-28 text-right" style="color:var(--text-muted);">Family</span><div data-id="385" class="progress-bar-container"><div data-id="386" class="progress-bar-fill" style="width:3.1%;background:#c7d2fe;"></div></div><span data-id="387" style="color:var(--text);">4</span><span data-id="388" style="color:var(--text-muted);">3%</span></div>
+            <div data-id="389" class="flex items-center gap-2 text-xs"><span data-id="390" class="w-28 text-right" style="color:var(--text-muted);">Breath</span><div data-id="391" class="progress-bar-container"><div data-id="392" class="progress-bar-fill" style="width:0.8%;background:#e0e7ff;"></div></div><span data-id="393" style="color:var(--text);">1</span><span data-id="394" style="color:var(--text-muted);">&lt;1%</span></div>
           </div>
-          <p data-id="751" class="text-xs mt-3 font-medium" style="color:#4F46E5;">Most popular: Theme meditations (40% of sessions) 🎯</p>
+          <p data-id="395" class="text-xs mt-3 font-medium" style="color:#4F46E5;">Most popular: Theme meditations (40% of sessions) 🎯</p>
         </div>
 
-        <!-- STRETCHING BREAKDOWN -->
-        <div data-id="752" class="discipline-card" style="border-left: 3px solid #10B981;">
-          <h3 data-id="753" class="text-sm font-bold mb-1 flex items-center gap-2" style="color:var(--text);">🤸 Stretching Breakdown</h3>
-          <p data-id="754" class="text-xs mb-3" style="color:var(--text-muted);">350 sessions • 20,271 cal • avg 5.8 min/session</p>
-          <div data-id="755" class="space-y-2">
-            <div data-id="756" class="flex items-center gap-2 text-xs"><span data-id="757" class="w-28 text-right" style="color:var(--text-muted);">Pre/Post-Ride</span><div data-id="758" class="progress-bar-container"><div data-id="759" class="progress-bar-fill" style="width:96%;background:#10B981;"></div></div><span data-id="760" style="color:var(--text);">336</span><span data-id="761" style="color:var(--text-muted);">96%</span></div>
-            <div data-id="762" class="flex items-center gap-2 text-xs"><span data-id="763" class="w-28 text-right" style="color:var(--text-muted);">Full Body</span><div data-id="764" class="progress-bar-container"><div data-id="765" class="progress-bar-fill" style="width:2.3%;background:#34d399;"></div></div><span data-id="766" style="color:var(--text);">8</span><span data-id="767" style="color:var(--text-muted);">2%</span></div>
-            <div data-id="768" class="flex items-center gap-2 text-xs"><span data-id="769" class="w-28 text-right" style="color:var(--text-muted);">Upper Body</span><div data-id="770" class="progress-bar-container"><div data-id="771" class="progress-bar-fill" style="width:1.1%;background:#6ee7b7;"></div></div><span data-id="772" style="color:var(--text);">4</span><span data-id="773" style="color:var(--text-muted);">1%</span></div>
-            <div data-id="774" class="flex items-center gap-2 text-xs"><span data-id="775" class="w-28 text-right" style="color:var(--text-muted);">Lower Body</span><div data-id="776" class="progress-bar-container"><div data-id="777" class="progress-bar-fill" style="width:0.6%;background:#a7f3d0;"></div></div><span data-id="778" style="color:var(--text);">2</span><span data-id="779" style="color:var(--text-muted);">1%</span></div>
+        <div data-id="396" class="discipline-card" style="border-left: 3px solid #10B981;">
+          <h3 data-id="397" class="text-sm font-bold mb-1 flex items-center gap-2" style="color:var(--text);">🤸 Stretching Breakdown</h3>
+          <p data-id="398" class="text-xs mb-3" style="color:var(--text-muted);">350 sessions • 20,271 cal • avg 5.8 min/session</p>
+          <div data-id="399" class="space-y-2">
+            <div data-id="400" class="flex items-center gap-2 text-xs"><span data-id="401" class="w-28 text-right" style="color:var(--text-muted);">Pre/Post-Ride</span><div data-id="402" class="progress-bar-container"><div data-id="403" class="progress-bar-fill" style="width:96%;background:#10B981;"></div></div><span data-id="404" style="color:var(--text);">336</span><span data-id="405" style="color:var(--text-muted);">96%</span></div>
+            <div data-id="406" class="flex items-center gap-2 text-xs"><span data-id="407" class="w-28 text-right" style="color:var(--text-muted);">Full Body</span><div data-id="408" class="progress-bar-container"><div data-id="409" class="progress-bar-fill" style="width:2.3%;background:#34d399;"></div></div><span data-id="410" style="color:var(--text);">8</span><span data-id="411" style="color:var(--text-muted);">2%</span></div>
+            <div data-id="412" class="flex items-center gap-2 text-xs"><span data-id="413" class="w-28 text-right" style="color:var(--text-muted);">Upper Body</span><div data-id="414" class="progress-bar-container"><div data-id="415" class="progress-bar-fill" style="width:1.1%;background:#6ee7b7;"></div></div><span data-id="416" style="color:var(--text);">4</span><span data-id="417" style="color:var(--text-muted);">1%</span></div>
+            <div data-id="418" class="flex items-center gap-2 text-xs"><span data-id="419" class="w-28 text-right" style="color:var(--text-muted);">Lower Body</span><div data-id="420" class="progress-bar-container"><div data-id="421" class="progress-bar-fill" style="width:0.6%;background:#a7f3d0;"></div></div><span data-id="422" style="color:var(--text);">2</span><span data-id="423" style="color:var(--text-muted);">1%</span></div>
           </div>
-          <p data-id="780" class="text-xs mt-3 font-medium" style="color:#10B981;">96% of stretches are Pre/Post-Ride — perfectly paired with cycling! 🚴</p>
+          <p data-id="424" class="text-xs mt-3 font-medium" style="color:#10B981;">96% of stretches are Pre/Post-Ride — perfectly paired with cycling! 🚴</p>
         </div>
       </div>
 
-      <!-- ROW 4: Fun Insights Row -->
-      <div data-id="781" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div data-id="782" class="insight-card">
-          <p data-id="783" class="text-2xl mb-2">🏆</p>
-          <p data-id="784" class="text-sm font-bold mb-1" style="color:var(--text);">Most Balanced Month</p>
-          <p data-id="785" class="text-xs" style="color:var(--text-muted);">March: 65 cycling + 45 strength + 75 stretching + 24 meditation = 209 sessions</p>
+      <div data-id="425" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div data-id="426" class="insight-card">
+          <p data-id="427" class="text-2xl mb-2">🏆</p>
+          <p data-id="428" class="text-sm font-bold mb-1" style="color:var(--text);">Most Balanced Month</p>
+          <p data-id="429" class="text-xs" style="color:var(--text-muted);">March: 65 cycling + 45 strength + 75 stretching + 24 meditation = 209 sessions</p>
         </div>
-        <div data-id="786" class="insight-card">
-          <p data-id="787" class="text-2xl mb-2">⚡</p>
-          <p data-id="788" class="text-sm font-bold mb-1" style="color:var(--text);">Hardest Discipline</p>
-          <p data-id="789" class="text-xs" style="color:var(--text-muted);">Power Zone Cycling: avg 488 kJ per ride, only 82 rides but 61% of all cycling calories!</p>
+        <div data-id="430" class="insight-card">
+          <p data-id="431" class="text-2xl mb-2">⚡</p>
+          <p data-id="432" class="text-sm font-bold mb-1" style="color:var(--text);">Hardest Discipline</p>
+          <p data-id="433" class="text-xs" style="color:var(--text-muted);">Power Zone Cycling: avg 488 kJ per ride, only 82 rides but 61% of all cycling calories!</p>
         </div>
-        <div data-id="790" class="insight-card">
-          <p data-id="791" class="text-2xl mb-2">🧘</p>
-          <p data-id="792" class="text-sm font-bold mb-1" style="color:var(--text);">Mind & Body Ratio</p>
-          <p data-id="793" class="text-xs" style="color:var(--text-muted);">For every 1 meditation session, you did 2.6 physical workouts — great balance!</p>
+        <div data-id="434" class="insight-card">
+          <p data-id="435" class="text-2xl mb-2">🧘</p>
+          <p data-id="436" class="text-sm font-bold mb-1" style="color:var(--text);">Mind & Body Ratio</p>
+          <p data-id="437" class="text-xs" style="color:var(--text-muted);">For every 1 meditation session, you did 2.6 physical workouts — great balance!</p>
         </div>
       </div>
+    </div>
+
+    <!-- ==================== TAB 5: INSTRUCTORS ==================== -->
+    <div data-id="438" id="panel-instructors" class="tab-panel">
+      <div data-id="439" class="chart-card mb-6" style="border-color:var(--pelo-red); box-shadow: 0 0 25px rgba(213,0,0,0.15);">
+        <div data-id="440" class="flex flex-col sm:flex-row items-center gap-4">
+          <div data-id="441" class="text-4xl">🏆</div>
+          <div data-id="442" class="text-center sm:text-left">
+            <p data-id="443" class="text-xs font-semibold uppercase tracking-wider mb-1" style="color:var(--pelo-orange);">#1 Instructor by Sessions</p>
+            <p data-id="444" class="text-xl font-bold" style="color:var(--text);">Denis Morton</p>
+            <p data-id="445" class="text-sm mt-1" style="color:var(--text-muted);">27,236 kcal burned · 2,035 min · 194 sessions</p>
+            <p data-id="446" class="text-xs mt-1" style="color:var(--text-muted);">Matt Wilpers leads in calories: 30,886 kcal 👑</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 data-id="447" class="text-sm font-semibold mb-1 flex items-center gap-2" style="color:var(--text);">
+        <i data-id="448" data-lucide="users" class="w-4 h-4" style="color:var(--pelo-red);"></i> Your Top 12 Coaches
+      </h3>
+      <p data-id="449" class="text-xs mb-4" style="color:var(--text-muted);">Ranked by total sessions</p>
+
+      <div data-id="450" class="chart-card mb-6">
+        <div data-id="451" class="relative" style="height:420px;">
+          <canvas data-id="452" id="chart-instructors"></canvas>
+        </div>
+      </div>
+
+      <div data-id="453" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div data-id="454" class="instructor-card" style="border-color: rgba(213,0,0,0.3);">
+          <p data-id="455" class="font-bold text-sm" style="color:var(--text);">Denis Morton <span data-id="456" style="color:var(--pelo-red);">🏆</span></p>
+          <span data-id="457" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mr-1">Cycling</span>
+          <span data-id="458" class="inline-block text-xs px-2 py-0.5 rounded-full badge-meditation mt-1 mr-1">Meditation</span>
+          <span data-id="459" class="inline-block text-xs px-2 py-0.5 rounded-full badge-stretching mt-1 mb-2">Stretching</span>
+          <div data-id="460" class="flex justify-between text-xs" style="color:var(--text-muted);">
+            <span data-id="461"><span data-id="462" class="text-lg font-bold" style="color:var(--text);">194</span> sessions</span>
+            <span data-id="463">27,236 cal</span>
+            <span data-id="464">2,035 min</span>
+          </div>
+        </div>
+        <div data-id="465" class="instructor-card" style="border-color: rgba(213,0,0,0.3);">
+          <p data-id="466" class="font-bold text-sm" style="color:var(--text);">Matt Wilpers <span data-id="467" style="color:var(--pelo-red);">👑</span></p>
+          <span data-id="468" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mb-2">Cycling · Power Zone King!</span>
+          <div data-id="469" class="flex justify-between text-xs" style="color:var(--text-muted);">
+            <span data-id="470"><span data-id="471" class="text-lg font-bold" style="color:var(--text);">150</span> sessions</span>
+            <span data-id="472">30,886 cal</span>
+            <span data-id="473">2,075 min</span>
+          </div>
+        </div>
+        <div data-id="474" class="instructor-card">
+          <p data-id="475" class="font-bold text-sm" style="color:var(--text);">Jermaine Johnson</p>
+          <span data-id="476" class="inline-block text-xs px-2 py-0.5 rounded-full badge-strength mt-1 mb-2">Strength</span>
+          <div data-id="477" class="flex justify-between text-xs" style="color:var(--text-muted);">
+            <span data-id="478"><span data-id="479" class="text-lg font-bold" style="color:var(--text);">72</span> sessions</span>
+            <span data-id="480">4,723 cal</span>
+            <span data-id="481">555 min</span>
+          </div>
+        </div>
+        <div data-id="482" class="instructor-card">
+          <p data-id="483" class="font-bold text-sm" style="color:var(--text);">Emma Lovewell</p>
+          <span data-id="484" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mr-1">Cycling</span>
+          <span data-id="485" class="inline-block text-xs px-2 py-0.5 rounded-full badge-strength mt-1 mb-2">Strength</span>
+          <div data-id="486" class="flex justify-between text-xs" style="color:var(--text-muted);">
+            <span data-id="487"><span data-id="488" class="text-lg font-bold" style="color:var(--text);">69</span> sessions</span>
+            <span data-id="489">4,331 cal</span>
+            <span data-id="490">390 min</span>
+          </div>
+        </div>
+        <div data-id="491" class="instructor-card">
+          <p data-id="492" class="font-bold text-sm" style="color:var(--text);">Aditi Shah</p>
+          <span data-id="493" class="inline-block text-xs px-2 py-0.5 rounded-full badge-meditation mt-1 mb-2">Meditation</span>
+          <div data-id="494" class="flex justify-between text-xs" style="color:var(--text-muted);">
+            <span data-id="495"><span data-id="496" class="text-lg font-bold" style="color:var(--text);">55</span> sessions</span>
+            <span data-id="497">3,720 cal</span>
+            <span data-id="498">565 min</span>
+          </div>
+        </div>
+        <div data-id="499" class="instructor-card">
+          <p data-id="500" class="font-bold text-sm" style="color:var(--text);">Ben Alldis</p>
+          <span data-id="501" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mr-1">Cycling</span>
+          <span data-id="502" class="inline-block text-xs px-2 py-0.5 rounded-full badge-strength mt-1 mb-2">Strength</span>
+          <div data-id="503" class="flex justify-between text-xs" style="color:var(--text-muted);">
+            <span data-id="504"><span data-id="505" class="text-lg font-bold" style="color:var(--text);">54</span> sessions</span>
+            <span data-id="506">8,008 cal</span>
+            <span data-id="507">660 min</span>
+          </div>
+        </div>
+        <div data-id="508" class="instructor-card">
+          <p data-id="509" class="font-bold text-sm" style="color:var(--text);">Hannah Frankson</p>
+          <span data-id="510" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mr-1">Cycling</span>
+          <span data-id="511" class="inline-block text-xs px-2 py-0.5 rounded-full badge-strength mt-1 mb-2">Strength</span>
+          <div data-id="512" class="flex justify-between text-xs" style="color:var(--text-muted);">
+            <span data-id="513"><span data-id="514" class="text-lg font-bold" style="color:var(--text);">51</span> sessions</span>
+            <span data-id="515">10,674 cal</span>
+            <span data-id="516">730 min</span>
+          </div>
+        </div>
+        <div data-id="517" class="instructor-card">
+          <p data-id="518" class="font-bold text-sm" style="color:var(--text);">Adrian Williams</p>
+          <span data-id="519" class="inline-block text-xs px-2 py-0.5 rounded-full badge-strength mt-1 mb-2">Strength</span>
+          <div data-id="520" class="flex justify-between text-xs" style="color:var(--text-muted);">
+            <span data-id="521"><span data-id="522" class="text-lg font-bold" style="color:var(--text);">44</span> sessions</span>
+            <span data-id="523">9,911 cal</span>
+            <span data-id="524">930 min</span>
+          </div>
+        </div>
+        <div data-id="525" class="instructor-card">
+          <p data-id="526" class="font-bold text-sm" style="color:var(--text);">Olivia Amato</p>
+          <span data-id="527" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mr-1">Cycling</span>
+          <span data-id="528" class="inline-block text-xs px-2 py-0.5 rounded-full badge-strength mt-1 mb-2">Strength</span>
+          <div data-id="529" class="flex justify-between text-xs" style="color:var(--text-muted);">
+            <span data-id="530"><span data-id="531" class="text-lg font-bold" style="color:var(--text);">41</span> sessions</span>
+            <span data-id="532">5,526 cal</span>
+            <span data-id="533">440 min</span>
+          </div>
+        </div>
+        <div data-id="534" class="instructor-card">
+          <p data-id="535" class="font-bold text-sm" style="color:var(--text);">Chelsea Jackson Roberts</p>
+          <span data-id="536" class="inline-block text-xs px-2 py-0.5 rounded-full badge-meditation mt-1 mb-2">Meditation</span>
+          <div data-id="537" class="flex justify-between text-xs" style="color:var(--text-muted);">
+            <span data-id="538"><span data-id="539" class="text-lg font-bold" style="color:var(--text);">36</span> sessions</span>
+            <span data-id="540">1,993 cal</span>
+            <span data-id="541">360 min</span>
+          </div>
+        </div>
+        <div data-id="542" class="instructor-card">
+          <p data-id="543" class="font-bold text-sm" style="color:var(--text);">Kirra Michel</p>
+          <span data-id="544" class="inline-block text-xs px-2 py-0.5 rounded-full badge-meditation mt-1 mb-2">Meditation</span>
+          <div data-id="545" class="flex justify-between text-xs" style="color:var(--text-muted);">
+            <span data-id="546"><span data-id="547" class="text-lg font-bold" style="color:var(--text);">31</span> sessions</span>
+            <span data-id="548">1,388 cal</span>
+            <span data-id="549">325 min</span>
+          </div>
+        </div>
+        <div data-id="550" class="instructor-card">
+          <p data-id="551" class="font-bold text-sm" style="color:var(--text);">Christine D'Ercole</p>
+          <span data-id="552" class="inline-block text-xs px-2 py-0.5 rounded-full badge-cycling mt-1 mb-2">Cycling</span>
+          <div data-id="553" class="flex justify-between text-xs" style="color:var(--text-muted);">
+            <span data-id="554"><span data-id="555" class="text-lg font-bold" style="color:var(--text);">31</span> sessions</span>
+            <span data-id="556">8,746 cal</span>
+            <span data-id="557">585 min</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 6: THE JOURNEY ==================== -->
+    <div data-id="558" id="panel-journey" class="tab-panel">
+
+      <!-- SECTION 1: HERO HEADER CARD -->
+      <div data-id="559" style="background: linear-gradient(135deg, #0a0a1a 0%, #1a0505 60%, #0a0a1a 100%); border: 1px solid #D50000; border-radius: 16px; padding: 28px 32px; margin-bottom: 20px;">
+        <div data-id="560" style="text-align:center;">
+          <div data-id="561" style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:#9CA3AF; text-transform:uppercase; margin-bottom:8px;">Rob's Virtual Road Trip · 2026</div>
+          <div data-id="562" style="font-size:clamp(20px,3.5vw,32px); font-weight:900; color:#fff; margin-bottom:6px;">Bangor, PA to Cancún, Mexico</div>
+          <div data-id="563" style="font-size:13px; color:#9CA3AF; max-width:520px; margin: 0 auto 20px;">Every mile pedaled on the bike moved this route one mile closer to the tropics.</div>
+
+          <!-- Milestone labels -->
+          <div data-id="564" style="position:relative; max-width:640px; margin:0 auto 6px; display:flex; justify-content:space-between; padding:0 4px;">
+            <span data-id="565" style="font-size:10px; color:#3b82f6; font-weight:600;">Bangor</span>
+            <span data-id="566" style="font-size:10px; color:#22c55e; font-weight:600;">DC</span>
+            <span data-id="567" style="font-size:10px; color:#f59e0b; font-weight:600;">Florida</span>
+            <span data-id="568" style="font-size:10px; color:#ef4444; font-weight:600;">Cuba</span>
+            <span data-id="569" style="font-size:10px; color:#D50000; font-weight:600;">Cancún</span>
+          </div>
+
+          <!-- Progress bar -->
+          <div data-id="570" style="max-width:640px; margin:0 auto;">
+            <div data-id="571" class="journey-progress-outer"><div data-id="572" class="journey-progress-fill"></div></div>
+            <div data-id="573" style="display:flex; justify-content:space-between; margin-top:6px;">
+              <span data-id="574" style="font-size:11px; font-weight:700; color:#3b82f6;">0 mi · Start</span>
+              <span data-id="575" style="font-size:11px; font-weight:700; color:#D50000;">2,114 mi · Cancún</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: HORIZONTAL HIGHWAY TIMELINE -->
+      <div data-id="576" style="margin-bottom:20px;">
+        <div data-id="577" style="font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:6px; padding-left:4px;">
+          Scroll to explore the route &rarr; &nbsp;&nbsp; Drag to pan
+        </div>
+        <div data-id="578" class="journey-scroll-container">
+          <div data-id="579" class="journey-wrap" id="highwayWrap">
+            <div data-id="580" class="highway-track">
+
+              <!-- The road layer -->
+              <div data-id="581" class="highway-road"></div>
+
+              <!-- STOP 1 — Bangor, PA — ABOVE -->
+              <div data-id="582" class="stop-node above start" style="--stop-color:#22c55e;">
+                <div data-id="583" class="stop-card">
+                  <div data-id="584" class="stop-badge">1</div>
+                  <span data-id="585" class="stop-emoji">🏠</span>
+                  <div data-id="586" class="city">Bangor</div>
+                  <div data-id="587" class="region">Pennsylvania</div>
+                  <div data-id="588" class="divider"></div>
+                  <div data-id="589" class="miles-total" style="color:#22c55e;">START</div>
+                  <div data-id="590" class="miles-leg">Home base</div>
+                </div>
+                <div data-id="591" class="connector"></div>
+                <div data-id="592" class="road-dot"></div>
+              </div>
+
+              <!-- STOP 2 — Philadelphia — BELOW -->
+              <div data-id="593" class="stop-node below" style="--stop-color:#3b82f6;">
+                <div data-id="594" class="road-dot"></div>
+                <div data-id="595" class="connector"></div>
+                <div data-id="596" class="stop-card">
+                  <div data-id="597" class="stop-badge">2</div>
+                  <span data-id="598" class="stop-emoji">🏙️</span>
+                  <div data-id="599" class="city">Philadelphia</div>
+                  <div data-id="600" class="region">Pennsylvania</div>
+                  <div data-id="601" class="divider"></div>
+                  <div data-id="602" class="miles-total">85 mi</div>
+                  <div data-id="603" class="miles-leg">+85 mi this leg</div>
+                </div>
+              </div>
+
+              <!-- STOP 3 — Baltimore — ABOVE -->
+              <div data-id="604" class="stop-node above" style="--stop-color:#6366f1;">
+                <div data-id="605" class="stop-card">
+                  <div data-id="606" class="stop-badge">3</div>
+                  <span data-id="607" class="stop-emoji">⚓</span>
+                  <div data-id="608" class="city">Baltimore</div>
+                  <div data-id="609" class="region">Maryland</div>
+                  <div data-id="610" class="divider"></div>
+                  <div data-id="611" class="miles-total">175 mi</div>
+                  <div data-id="612" class="miles-leg">+90 mi this leg</div>
+                </div>
+                <div data-id="613" class="connector"></div>
+                <div data-id="614" class="road-dot"></div>
+              </div>
+
+              <!-- STOP 4 — Washington DC — BELOW -->
+              <div data-id="615" class="stop-node below" style="--stop-color:#8b5cf6;">
+                <div data-id="616" class="road-dot"></div>
+                <div data-id="617" class="connector"></div>
+                <div data-id="618" class="stop-card">
+                  <div data-id="619" class="stop-badge">4</div>
+                  <span data-id="620" class="stop-emoji">🏛️</span>
+                  <div data-id="621" class="city">Washington</div>
+                  <div data-id="622" class="region">D.C.</div>
+                  <div data-id="623" class="divider"></div>
+                  <div data-id="624" class="miles-total">215 mi</div>
+                  <div data-id="625" class="miles-leg">+40 mi this leg</div>
+                </div>
+              </div>
+
+              <!-- STOP 5 — Richmond — ABOVE -->
+              <div data-id="626" class="stop-node above" style="--stop-color:#a855f7;">
+                <div data-id="627" class="stop-card">
+                  <div data-id="628" class="stop-badge">5</div>
+                  <span data-id="629" class="stop-emoji">🌿</span>
+                  <div data-id="630" class="city">Richmond</div>
+                  <div data-id="631" class="region">Virginia</div>
+                  <div data-id="632" class="divider"></div>
+                  <div data-id="633" class="miles-total">320 mi</div>
+                  <div data-id="634" class="miles-leg">+105 mi this leg</div>
+                </div>
+                <div data-id="635" class="connector"></div>
+                <div data-id="636" class="road-dot"></div>
+              </div>
+
+              <!-- STOP 6 — Raleigh — BELOW -->
+              <div data-id="637" class="stop-node below" style="--stop-color:#d946ef;">
+                <div data-id="638" class="road-dot"></div>
+                <div data-id="639" class="connector"></div>
+                <div data-id="640" class="stop-card">
+                  <div data-id="641" class="stop-badge">6</div>
+                  <span data-id="642" class="stop-emoji">🌲</span>
+                  <div data-id="643" class="city">Raleigh</div>
+                  <div data-id="644" class="region">North Carolina</div>
+                  <div data-id="645" class="divider"></div>
+                  <div data-id="646" class="miles-total">490 mi</div>
+                  <div data-id="647" class="miles-leg">+170 mi this leg</div>
+                </div>
+              </div>
+
+              <!-- STOP 7 — Charlotte — ABOVE -->
+              <div data-id="648" class="stop-node above" style="--stop-color:#f97316;">
+                <div data-id="649" class="stop-card">
+                  <div data-id="650" class="stop-badge">7</div>
+                  <span data-id="651" class="stop-emoji">🐝</span>
+                  <div data-id="652" class="city">Charlotte</div>
+                  <div data-id="653" class="region">North Carolina</div>
+                  <div data-id="654" class="divider"></div>
+                  <div data-id="655" class="miles-total">575 mi</div>
+                  <div data-id="656" class="miles-leg">+85 mi this leg</div>
+                </div>
+                <div data-id="657" class="connector"></div>
+                <div data-id="658" class="road-dot"></div>
+              </div>
+
+              <!-- STOP 8 — Columbia — BELOW -->
+              <div data-id="659" class="stop-node below" style="--stop-color:#fb923c;">
+                <div data-id="660" class="road-dot"></div>
+                <div data-id="661" class="connector"></div>
+                <div data-id="662" class="stop-card">
+                  <div data-id="663" class="stop-badge">8</div>
+                  <span data-id="664" class="stop-emoji">🌸</span>
+                  <div data-id="665" class="city">Columbia</div>
+                  <div data-id="666" class="region">South Carolina</div>
+                  <div data-id="667" class="divider"></div>
+                  <div data-id="668" class="miles-total">680 mi</div>
+                  <div data-id="669" class="miles-leg">+105 mi this leg</div>
+                </div>
+              </div>
+
+              <!-- STOP 9 — Savannah — ABOVE -->
+              <div data-id="670" class="stop-node above" style="--stop-color:#fbbf24;">
+                <div data-id="671" class="stop-card">
+                  <div data-id="672" class="stop-badge">9</div>
+                  <span data-id="673" class="stop-emoji">🏰</span>
+                  <div data-id="674" class="city">Savannah</div>
+                  <div data-id="675" class="region">Georgia</div>
+                  <div data-id="676" class="divider"></div>
+                  <div data-id="677" class="miles-total">790 mi</div>
+                  <div data-id="678" class="miles-leg">+110 mi this leg</div>
+                </div>
+                <div data-id="679" class="connector"></div>
+                <div data-id="680" class="road-dot"></div>
+              </div>
+
+              <!-- STOP 10 — Jacksonville — BELOW -->
+              <div data-id="681" class="stop-node below" style="--stop-color:#f59e0b;">
+                <div data-id="682" class="road-dot"></div>
+                <div data-id="683" class="connector"></div>
+                <div data-id="684" class="stop-card">
+                  <div data-id="685" class="stop-badge">10</div>
+                  <span data-id="686" class="stop-emoji">🌴</span>
+                  <div data-id="687" class="city">Jacksonville</div>
+                  <div data-id="688" class="region">Florida</div>
+                  <div data-id="689" class="divider"></div>
+                  <div data-id="690" class="miles-total">980 mi</div>
+                  <div data-id="691" class="miles-leg">+190 mi this leg</div>
+                </div>
+              </div>
+
+              <!-- STOP 11 — Daytona Beach — ABOVE -->
+              <div data-id="692" class="stop-node above" style="--stop-color:#ef4444;">
+                <div data-id="693" class="stop-card">
+                  <div data-id="694" class="stop-badge">11</div>
+                  <span data-id="695" class="stop-emoji">🏁</span>
+                  <div data-id="696" class="city">Daytona Beach</div>
+                  <div data-id="697" class="region">Florida</div>
+                  <div data-id="698" class="divider"></div>
+                  <div data-id="699" class="miles-total">1,118 mi</div>
+                  <div data-id="700" class="miles-leg">+138 mi this leg</div>
+                </div>
+                <div data-id="701" class="connector"></div>
+                <div data-id="702" class="road-dot"></div>
+              </div>
+
+              <!-- STOP 12 — Orlando — BELOW -->
+              <div data-id="703" class="stop-node below" style="--stop-color:#dc2626;">
+                <div data-id="704" class="road-dot"></div>
+                <div data-id="705" class="connector"></div>
+                <div data-id="706" class="stop-card">
+                  <div data-id="707" class="stop-badge">12</div>
+                  <span data-id="708" class="stop-emoji">🏰</span>
+                  <div data-id="709" class="city">Orlando</div>
+                  <div data-id="710" class="region">Florida</div>
+                  <div data-id="711" class="divider"></div>
+                  <div data-id="712" class="miles-total">1,200 mi</div>
+                  <div data-id="713" class="miles-leg">+82 mi this leg</div>
+                </div>
+              </div>
+
+              <!-- STOP 13 — Miami — ABOVE -->
+              <div data-id="714" class="stop-node above" style="--stop-color:#be185d;">
+                <div data-id="715" class="stop-card">
+                  <div data-id="716" class="stop-badge">13</div>
+                  <span data-id="717" class="stop-emoji">🌊</span>
+                  <div data-id="718" class="city">Miami</div>
+                  <div data-id="719" class="region">Florida</div>
+                  <div data-id="720" class="divider"></div>
+                  <div data-id="721" class="miles-total">1,380 mi</div>
+                  <div data-id="722" class="miles-leg">+180 mi this leg</div>
+                </div>
+                <div data-id="723" class="connector"></div>
+                <div data-id="724" class="road-dot"></div>
+              </div>
+
+              <!-- STOP 14 — Key West — BELOW -->
+              <div data-id="725" class="stop-node below" style="--stop-color:#0ea5e9;">
+                <div data-id="726" class="road-dot"></div>
+                <div data-id="727" class="connector"></div>
+                <div data-id="728" class="stop-card">
+                  <div data-id="729" class="stop-badge">14</div>
+                  <span data-id="730" class="stop-emoji">🔑</span>
+                  <div data-id="731" class="city">Key West</div>
+                  <div data-id="732" class="region">Florida</div>
+                  <div data-id="733" class="divider"></div>
+                  <div data-id="734" class="miles-total">1,545 mi</div>
+                  <div data-id="735" class="miles-leg">+165 mi this leg</div>
+                </div>
+              </div>
+
+              <!-- STOP 15 — Havana — ABOVE -->
+              <div data-id="736" class="stop-node above" style="--stop-color:#06b6d4;">
+                <div data-id="737" class="stop-card">
+                  <div data-id="738" class="stop-badge">15</div>
+                  <span data-id="739" class="stop-emoji">🍹</span>
+                  <div data-id="740" class="city">Havana</div>
+                  <div data-id="741" class="region">Cuba</div>
+                  <div data-id="742" class="divider"></div>
+                  <div data-id="743" class="miles-total">1,655 mi</div>
+                  <div data-id="744" class="miles-leg">+110 mi this leg</div>
+                </div>
+                <div data-id="745" class="connector"></div>
+                <div data-id="746" class="road-dot"></div>
+              </div>
+
+              <!-- STOP 16 — Cancún — BELOW — DESTINATION -->
+              <div data-id="747" class="stop-node below destination" style="--stop-color:#D50000;">
+                <div data-id="748" class="road-dot"></div>
+                <div data-id="749" class="connector"></div>
+                <div data-id="750" class="stop-card">
+                  <div data-id="751" class="stop-badge">16</div>
+                  <span data-id="752" class="stop-emoji">🎯</span>
+                  <div data-id="753" class="city">Cancún</div>
+                  <div data-id="754" class="region">Mexico</div>
+                  <div data-id="755" class="divider"></div>
+                  <div data-id="756" class="miles-total" style="color:#D50000;">2,114 mi</div>
+                  <div data-id="757" class="miles-leg" style="color:#D50000; font-weight:700;"><span data-id="758" class="blink-text">📍 You are here!</span></div>
+                </div>
+              </div>
+
+            </div><!-- /highway-track -->
+          </div><!-- /highwayWrap -->
+        </div><!-- /journey-scroll-container -->
+      </div>
+
+      <!-- SECTION 3: BOTTOM STATS ROW -->
+      <div data-id="759" style="display:flex; gap:14px; flex-wrap:wrap;">
+
+        <div data-id="760" class="journey-stat">
+          <div data-id="761" style="font-size:24px; margin-bottom:6px;">🌡️</div>
+          <div data-id="762" style="font-size:13px; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Climate Upgrade</div>
+          <div data-id="763" style="font-size:15px; font-weight:800; color:var(--text);">PA Winters → Caribbean Sun</div>
+          <div data-id="764" style="font-size:11px; color:var(--text-muted); margin-top:4px;">That's a ~30°F year-round temperature upgrade</div>
+        </div>
+
+        <div data-id="765" class="journey-stat">
+          <div data-id="766" style="font-size:24px; margin-bottom:6px;">⚡</div>
+          <div data-id="767" style="font-size:13px; font-weight:700; color:var(--text-muted); margin-bottom:4px;">16 Stops</div>
+          <div data-id="768" style="font-size:15px; font-weight:800; color:var(--text);">6 States · 2 Countries</div>
+          <div data-id="769" style="font-size:11px; color:var(--text-muted); margin-top:4px;">PA · MD · DC · VA · NC · SC · GA · FL · Cuba · Mexico</div>
+        </div>
+
+        <div data-id="770" class="journey-stat">
+          <div data-id="771" style="font-size:24px; margin-bottom:6px;">🚴</div>
+          <div data-id="772" style="font-size:13px; font-weight:700; color:var(--text-muted); margin-bottom:4px;">Avg Per Ride</div>
+          <div data-id="773" style="font-size:15px; font-weight:800; color:var(--text);">6.28 miles / session</div>
+          <div data-id="774" style="font-size:11px; color:var(--text-muted); margin-top:4px;">337 cycling sessions got us here</div>
+        </div>
+
+      </div>
+
     </div>
 
   </main>
 
   <!-- FOOTER -->
-  <footer data-id="794" class="border-t mt-8 app-footer" style="border-color:var(--border);">
-    <div data-id="795" class="max-w-7xl mx-auto px-4 md:px-6 py-5 text-center">
-      <p data-id="796" class="text-sm" style="color:var(--text-muted);">
+  <footer data-id="775" class="border-t mt-8 app-footer" style="border-color:var(--border);">
+    <div data-id="776" class="max-w-7xl mx-auto px-4 md:px-6 py-5 text-center">
+      <p data-id="777" class="text-sm" style="color:var(--text-muted);">
         💪 Keep crushing it, Rob! &nbsp;|&nbsp; 1,053 workouts &nbsp;|&nbsp; 156,971 calories &nbsp;|&nbsp; 2,114 miles &nbsp;|&nbsp; Virtually in Cancún, MX 🇲🇽 &nbsp;|&nbsp; Data through Jun 19, 2026
       </p>
-      <p data-id="797" class="text-xs mt-2 opacity-60" style="color:var(--text-muted);">Made by Copilot</p>
+      <p data-id="778" class="text-xs mt-2 opacity-60" style="color:var(--text-muted);">Made by Copilot</p>
     </div>
   </footer>
 
@@ -1274,19 +1460,19 @@
 
     // ---- Theme-aware color helpers ----
     function gridColor() {
-      return getComputedStyle(document.documentElement).getPropertyValue('--chart-grid').trim() || 'rgba(255,255,255,0.07)';
+      return getComputedStyle(document.documentElement).getPropertyValue('--chart-grid').trim() || 'rgba(255,248,240,0.06)';
     }
     function tickColor() {
-      return getComputedStyle(document.documentElement).getPropertyValue('--chart-tick').trim() || '#888';
+      return getComputedStyle(document.documentElement).getPropertyValue('--chart-tick').trim() || '#7A706A';
     }
     function textColor() {
-      return getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#F5F5F5';
+      return getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#F7F3F0';
     }
 
     // ---- Chart.js Global Defaults ----
     if (typeof Chart !== 'undefined') {
-      Chart.defaults.color = '#9CA3AF';
-      Chart.defaults.borderColor = '#2A2A2A';
+      Chart.defaults.color = '#9E948E';
+      Chart.defaults.borderColor = '#2E2825';
       Chart.defaults.font.family = "'Inter', sans-serif";
     }
 
@@ -1305,7 +1491,6 @@
         document.getElementById('themeIcon').textContent = '🌙';
         document.getElementById('themeLabel').textContent = 'Dark';
       }
-      // Re-render all active Chart.js charts with updated grid/tick colors
       Object.values(window._charts || {}).forEach(function(c) {
         if (!c) return;
         var grid = gridColor();
@@ -1352,7 +1537,6 @@
 
     // ==================== OVERVIEW CHARTS ====================
     function buildOverviewCharts() {
-      // Donut
       destroyChart('donut');
       var ctxD = document.getElementById('chart-donut');
       if (ctxD) {
@@ -1374,10 +1558,10 @@
             plugins: {
               legend: { display: false },
               tooltip: {
-                backgroundColor: '#1A1A1A',
-                titleColor: '#F5F5F5',
-                bodyColor: '#9CA3AF',
-                borderColor: '#2A2A2A',
+                backgroundColor: '#1E1A18',
+                titleColor: '#F7F3F0',
+                bodyColor: '#9E948E',
+                borderColor: '#2E2825',
                 borderWidth: 1,
                 cornerRadius: 8,
                 padding: 12,
@@ -1393,7 +1577,6 @@
         });
       }
 
-      // Day of Week
       destroyChart('day');
       var ctxDay = document.getElementById('chart-day');
       if (ctxDay) {
@@ -1424,10 +1607,10 @@
             plugins: {
               legend: { display: false },
               tooltip: {
-                backgroundColor: '#1A1A1A',
-                titleColor: '#F5F5F5',
-                bodyColor: '#9CA3AF',
-                borderColor: '#2A2A2A',
+                backgroundColor: '#1E1A18',
+                titleColor: '#F7F3F0',
+                bodyColor: '#9E948E',
+                borderColor: '#2E2825',
                 borderWidth: 1,
                 cornerRadius: 8,
               }
@@ -1468,7 +1651,6 @@
         });
       }
 
-      // Hour of Day
       destroyChart('hours');
       var ctxH = document.getElementById('chart-hours');
       if (ctxH) {
@@ -1499,10 +1681,10 @@
             plugins: {
               legend: { display: false },
               tooltip: {
-                backgroundColor: '#1A1A1A',
-                titleColor: '#F5F5F5',
-                bodyColor: '#9CA3AF',
-                borderColor: '#2A2A2A',
+                backgroundColor: '#1E1A18',
+                titleColor: '#F7F3F0',
+                bodyColor: '#9E948E',
+                borderColor: '#2E2825',
                 borderWidth: 1,
                 cornerRadius: 8,
                 callbacks: {
@@ -1596,10 +1778,10 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#1A1A1A',
-              titleColor: '#F5F5F5',
-              bodyColor: '#9CA3AF',
-              borderColor: '#2A2A2A',
+              backgroundColor: '#1E1A18',
+              titleColor: '#F7F3F0',
+              bodyColor: '#9E948E',
+              borderColor: '#2E2825',
               borderWidth: 1,
               cornerRadius: 8,
               callbacks: {
@@ -1702,10 +1884,10 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#1A1A1A',
-              titleColor: '#F5F5F5',
-              bodyColor: '#9CA3AF',
-              borderColor: '#2A2A2A',
+              backgroundColor: '#1E1A18',
+              titleColor: '#F7F3F0',
+              bodyColor: '#9E948E',
+              borderColor: '#2E2825',
               borderWidth: 1,
               cornerRadius: 8,
               callbacks: {
@@ -1745,7 +1927,6 @@
       });
     }
 
-    // Metric toggle buttons
     document.querySelectorAll('.metric-toggle').forEach(function(btn) {
       btn.addEventListener('click', function() {
         document.querySelectorAll('.metric-toggle').forEach(function(b) { b.classList.remove('active'); });
@@ -1784,10 +1965,10 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#1A1A1A',
-              titleColor: '#F5F5F5',
-              bodyColor: '#9CA3AF',
-              borderColor: '#2A2A2A',
+              backgroundColor: '#1E1A18',
+              titleColor: '#F7F3F0',
+              bodyColor: '#9E948E',
+              borderColor: '#2E2825',
               borderWidth: 1,
               cornerRadius: 8,
               callbacks: {
@@ -1850,10 +2031,10 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#1A1A1A',
-              titleColor: '#F5F5F5',
-              bodyColor: '#9CA3AF',
-              borderColor: '#2A2A2A',
+              backgroundColor: '#1E1A18',
+              titleColor: '#F7F3F0',
+              bodyColor: '#9E948E',
+              borderColor: '#2E2825',
               borderWidth: 1,
               cornerRadius: 8,
               callbacks: {
@@ -1921,10 +2102,10 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#1A1A1A',
-              titleColor: '#F5F5F5',
-              bodyColor: '#9CA3AF',
-              borderColor: '#2A2A2A',
+              backgroundColor: '#1E1A18',
+              titleColor: '#F7F3F0',
+              bodyColor: '#9E948E',
+              borderColor: '#2E2825',
               borderWidth: 1,
               cornerRadius: 8,
               mode: 'index',
@@ -1976,10 +2157,10 @@
           plugins: {
             legend: { display: false },
             tooltip: {
-              backgroundColor: '#1A1A1A',
-              titleColor: '#F5F5F5',
-              bodyColor: '#9CA3AF',
-              borderColor: '#2A2A2A',
+              backgroundColor: '#1E1A18',
+              titleColor: '#F7F3F0',
+              bodyColor: '#9E948E',
+              borderColor: '#2E2825',
               borderWidth: 1,
               cornerRadius: 8,
               callbacks: {
@@ -2018,6 +2199,26 @@
 
     // ==================== INITIAL RENDER ====================
     buildOverviewCharts();
+
+    // ==================== HIGHWAY DRAG-TO-SCROLL ====================
+    (function() {
+      var el = document.getElementById('highwayWrap');
+      if (!el) return;
+      var isDown = false, startX, scrollLeft;
+      el.addEventListener('mousedown', function(e) {
+        isDown = true;
+        startX = e.pageX - el.offsetLeft;
+        scrollLeft = el.scrollLeft;
+      });
+      el.addEventListener('mouseleave', function() { isDown = false; });
+      el.addEventListener('mouseup', function() { isDown = false; });
+      el.addEventListener('mousemove', function(e) {
+        if (!isDown) return;
+        e.preventDefault();
+        var x = e.pageX - el.offsetLeft;
+        el.scrollLeft = scrollLeft - (x - startX) * 1.5;
+      });
+    })();
   </script>
 </body>
 </html>
